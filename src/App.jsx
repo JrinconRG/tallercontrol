@@ -24,6 +24,7 @@ import ExportarNomina from "./features/nomina/presentation/pages/ExportarNomina"
 import ReferenciasCofre from "./features/cofres/presentation/pages/ReferenciasCofre";
 import Clientes from "./features/clientes/presentation/pages/Clientes";
 import HistorialNomina from "./features/nomina/presentation/pages/HistorialNomina";
+import ReparacionesPage from "./features/reparaciones/presentation/pages/ReparacionesPage";
 
 import { useEffect } from "react";
 import { supabase } from "./lib/supabase";
@@ -62,6 +63,14 @@ function App() {
           element={
             <RequireRole allowedRoles={["gerente"]}>
               <ProcesosTerminados />
+            </RequireRole>
+          }
+        />
+        <Route
+          path="/gerente/procesos/reparaciones"
+          element={
+            <RequireRole allowedRoles={["gerente"]}>
+              <ReparacionesPage />
             </RequireRole>
           }
         />

@@ -32,6 +32,12 @@ export const menuSidebardByRole = {
           path: "/gerente/procesos/terminados",
           end: true,
         },
+        {
+          label: "Reparaciones",
+          icon: "Wrench",
+          path: "/gerente/procesos/reparaciones",
+          end: true,
+        },
       ],
     },
 

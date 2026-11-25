@@ -1,0 +1,212 @@
+.extra-card {
+  --extra-pad: 16px; /* mismo padding horizontal que tiene tu Card */
+  min-width: 640px;
+}
+
+/* Contenedor único del formulario: todo el espaciado vertical sale de este gap */
+.extra-card__form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* ---------- Bloques y etiquetas ---------- */
+.extra-card__bloque {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.extra-card__label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--neutral-600, inherit);
+}
+
+/* ---------- Selector de tipo ---------- */
+.extra-card__tipos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.extra-card__tipo {
+  flex: 1 1 120px;
+  min-height: 44px;
+  border: 1px solid var(--neutral-400);
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.extra-card__tipo.is-activo {
+  border-color: var(--action-primary);
+  color: var(--action-primary);
+  background-color: var(--brand-100);
+  font-weight: 600;
+}
+
+/* ---------- Tabla + paginación (van pegadas, sin gap entre ellas) ---------- */
+.extra-card__tabla {
+  min-width: 0;
+}
+
+.extra-card .table-responsive-wrapper {
+  margin-bottom: 0; /* el -16px base es para tablas pegadas al fondo de la Card */
+}
+
+.extra-card .custom-table tbody tr:last-child td {
+  border-bottom: none; /* la paginación ya trae su línea */
+}
+
+/* La línea de la paginación llega hasta los bordes, igual que las de la tabla */
+.extra-card .pagination-container {
+  margin-left: calc(-1 * var(--extra-pad));
+  margin-right: calc(-1 * var(--extra-pad));
+  padding-left: var(--extra-pad);
+  padding-right: var(--extra-pad);
+}
+
+.extra-card .pagination-limit span {
+  white-space: nowrap; /* "Filas por página:" en una sola línea */
+}
+
+.extra-card .pagination-limit select {
+  min-width: 68px; /* evita que el número se encime con la flecha */
+  padding-right: 28px;
+}
+
+.extra-card__vacio {
+  margin: 0;
+  padding: 12px;
+  font-size: 0.9rem;
+  opacity: 0.75;
+}
+
+/* ---------- Campos: trabajador flexible, valor angosto ---------- */
+.extra-card__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 200px;   
+   width: 50%;
+
+
+  gap: 16px;
+}
+
+/* El Select grande baja de 52 a 44 px, igual que los inputs */
+.extra-card .select-wrapper--lg {
+  height: 44px;
+}
+
+.extra-card .select-wrapper--lg .select-option {
+  min-height: 44px;
+}
+
+/* Base de todos los inputs: ancho completo de su columna */
+.extra-card__input {
+  width: 100%;
+  height: 44px;
+  box-sizing: border-box;
+  padding: 0 14px;
+  border: 1.5px solid var(--filter-border);
+  border-radius: var(--radius-md);
+  background-color: var(--filter-bg);
+  color: var(--filter-text);
+  font: inherit;
+  font-size: var(--font-body);
+  font-weight: 600;
+  transition: border-color 0.2s ease;
+}
+
+.extra-card__input::placeholder {
+  color: var(--neutral-500);
+  font-weight: 500;
+}
+
+.extra-card__input:hover {
+  border-color: var(--neutral-500);
+}
+
+.extra-card__input:focus,
+.extra-card__input:focus-visible {
+  outline: none;
+  border-color: var(--action-primary);
+  box-shadow: 0 0 0 3px var(--brand-200);
+}
+
+/* Input de "Otro": más angosto que la fila, separado 16 px de los botones de tipo */
+.extra-card__input--descripcion {
+  width: 40%;
+  min-width: 240px;
+  margin-top: 8px; /* + 8px del gap del bloque = 16px */
+}
+
+/* Campo de dinero con el signo $ dentro */
+.extra-card__dinero {
+  position: relative;
+}
+
+.extra-card__prefijo {
+  position: absolute;
+  top: 50%;
+  left: 16px;
+  transform: translateY(-50%);
+  font-weight: 600;
+  color: var(--neutral-600);
+  pointer-events: none;
+}
+
+.extra-card__input--dinero {
+  padding-left: 30px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Error: no ocupa espacio si está vacío ---------- */
+.extra-card__error {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--status-error, #c0392b);
+}
+
+.extra-card__error:empty {
+  display: none;
+}
+
+/* ---------- Pie: resumen en una línea + botón ---------- */
+.extra-card__pie {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--neutral-400);
+}
+
+.extra-card__resumen {
+  margin: 0;
+  font-size: var(--font-body);
+  color: var(--neutral-700);
+  font-variant-numeric: tabular-nums;
+}
+
+.extra-card__resumen strong {
+  color: var(--neutral-900);
+  font-size: 1.15em;
+}
+
+@media (max-width: 520px) {
+  .extra-card__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .extra-card__input--descripcion {
+    width: 100%;
+  }
+}
