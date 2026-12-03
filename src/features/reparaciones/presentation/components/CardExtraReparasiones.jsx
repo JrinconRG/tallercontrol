@@ -1,12 +1,10 @@
 import { useMemo, useState } from "react";
 import Card from "../../../../components/card/Card";
-import Table from "../../../../components/Table/Table";
-import Pagination from "../../../../components/pagination/Pagination";
-import SearchBar from "../../../../components/ui/seachBar";
 import Select from "../../../../components/ui/select";
-import { usePagination } from "../../../../hooks/usePagination";
 import { obtenerIniciales } from "../../../../utils/ObtenerIniciales";
+import { pesos } from "../../../../utils/formatearPesos";
 import { useToast } from "../../../../hooks/useToast";
+import { useSeleccionSet } from "../../application/hooks/useSeleccionSet";
 import { useObtenerHistorialProcesos } from "../../../procesos/application/hooks/useObtenerHistorialProcesos";
 import { getAppErrorMessage } from "../../../../shared/errors/getAppErrorMessage";
 import {
@@ -15,42 +13,33 @@ import {
 } from "../../domain/entities/ExtraCofre";
 import { useCrearExtras } from "../../application/hooks/useCrearExtras";
 import { useTrabajadoresSelect } from "../../../Trabajadores/application/hooks/useTrabajadoresSelect";
+import TablaCofresExtra from "./TablaCofresExtra";
+import {
+  guardarUltimoValorExtra,
+  leerUltimoValorExtra,
+} from "../../utils/ultimoValorExtraStorage";
+import { validarFormularioExtra } from "../../utils/validarFormularioExtra";
 import "./Reparaciones.css";
-
-const CLAVE_VALOR = "extras:ultimo-valor:";
-
-// Último valor usado por tipo (solo comodidad; si el storage falla no pasa nada)
-const leerUltimoValor = (tipo) => {
-  try {
-    return localStorage.getItem(CLAVE_VALOR + tipo) ?? "";
-  } catch {
-    return "";
-  }
-};
-const guardarUltimoValor = (tipo, valor) => {
-  try {
-    localStorage.setItem(CLAVE_VALOR + tipo, String(valor));
-  } catch {
-    /* sin storage: se ignora */
-  }
-};
-
-const pesos = (n) => `$${Math.round(n).toLocaleString("es-CO")}`;
 
 export default function CardExtraReparaciones() {
   const { showSuccess, showError } = useToast();
-  const { historial, loading: cargandoCofres } = useObtenerHistorialProcesos();
-  const { trabajadoresSelect: trabajadores } = useTrabajadoresSelect();
+  const {
+    historial,
+    loading: cargandoCofres,
+    error: errorCofres,
+    refetch,
+  } = useObtenerHistorialProcesos();
+  const { trabajadoresSelect: trabajadores, loading: cargandoTrabajadores } =
+    useTrabajadoresSelect();
   const { crearExtras, creando } = useCrearExtras();
+  const { seleccion, alternar, alternarVarios, limpiar } = useSeleccionSet();
 
   const [tipo, setTipo] = useState(TIPOS_EXTRA.PINTURA);
   const [descripcion, setDescripcion] = useState("");
   const [trabajadorId, setTrabajadorId] = useState("");
   const [valor, setValor] = useState(() =>
-    leerUltimoValor(TIPOS_EXTRA.PINTURA),
+    leerUltimoValorExtra(TIPOS_EXTRA.PINTURA),
   );
-  const [busqueda, setBusqueda] = useState("");
-  const [seleccion, setSeleccion] = useState(() => new Set());
   const [errorForm, setErrorForm] = useState("");
 
   const opcion = OPCIONES_TIPO_EXTRA.find((o) => o.value === tipo);
@@ -65,118 +54,33 @@ export default function CardExtraReparaciones() {
     [trabajadores],
   );
 
-  const filtrados = useMemo(() => {
-    const q = busqueda.trim().toLowerCase();
-    const terminados = historial.filter((p) => p.estaFinalizado());
-    if (!q) return terminados;
-    return terminados.filter((p) =>
-      [p.codigoCofre, p.referenciaNombre, p.color]
-        .filter(Boolean)
-        .some((txt) => String(txt).toLowerCase().includes(q)),
-    );
-  }, [historial, busqueda]);
-
-  const {
-    page,
-    limit,
-    totalItems,
-    paginatedData,
-    setPage,
-    setLimit,
-    resetPage,
-  } = usePagination(filtrados, 10);
-
   const total = seleccion.size * (Number(valor) || 0);
-  const paginaCompleta =
-    paginatedData.length > 0 && paginatedData.every((p) => seleccion.has(p.id));
 
   const cambiarTipo = (nuevo) => {
     setTipo(nuevo);
-    setValor(leerUltimoValor(nuevo));
+    setValor(leerUltimoValorExtra(nuevo));
+    setDescripcion("");
     setErrorForm("");
   };
 
-  const alternar = (id) => {
-    setSeleccion((prev) => {
-      const sig = new Set(prev);
-      if (sig.has(id)) sig.delete(id);
-      else sig.add(id);
-      return sig;
-    });
+  const onToggleCofre = (id) => {
+    alternar(id);
     setErrorForm("");
   };
 
-  // Marca o desmarca todos los cofres de la página visible
-  const alternarPagina = () => {
-    setSeleccion((prev) => {
-      const sig = new Set(prev);
-      paginatedData.forEach((p) =>
-        paginaCompleta ? sig.delete(p.id) : sig.add(p.id),
-      );
-      return sig;
-    });
+  const onTogglePagina = (cofresPagina, paginaCompleta) => {
+    alternarVarios(cofresPagina, paginaCompleta);
     setErrorForm("");
-  };
-
-  const columnas = [
-    {
-      key: "seleccion",
-      width: 48,
-      label: (
-        <input
-          type="checkbox"
-          aria-label="Seleccionar todos los cofres de la página"
-          checked={paginaCompleta}
-          onChange={alternarPagina}
-        />
-      ),
-      render: (p) => (
-        <input
-          type="checkbox"
-          aria-label={`Seleccionar ${p.codigoCofre}`}
-          checked={seleccion.has(p.id)}
-          onChange={() => alternar(p.id)}
-          onClick={(e) => e.stopPropagation()} // el clic en la fila ya alterna
-        />
-      ),
-    },
-    { key: "codigoCofre", label: "Código" },
-    { key: "referenciaNombre", label: "Referencia" },
-    {
-      key: "color",
-      label: "Color",
-      render: (p) =>
-        p.color ? (
-          <span
-            style={{ display: "inline-flex", alignItems: "center", gap: 6 }}
-          >
-            <span
-              aria-hidden="true"
-              style={{
-                width: 10,
-                height: 10,
-                borderRadius: "50%",
-                backgroundColor: p.colorHex,
-              }}
-            />
-            {p.color}
-          </span>
-        ) : (
-          "—"
-        ),
-    },
-  ];
-
-  const validar = () => {
-    if (seleccion.size === 0) return "Selecciona al menos un cofre";
-    if (esOtro && !descripcion.trim()) return "Escribe el nombre del trabajo";
-    if (!trabajadorId) return "Elige a quién se le paga";
-    if (!(Number(valor) > 0)) return "Escribe un valor mayor a cero";
-    return "";
   };
 
   const registrar = async () => {
-    const mensaje = validar();
+    const mensaje = validarFormularioExtra({
+      seleccion,
+      tipo,
+      descripcion,
+      trabajadorId,
+      valor,
+    });
     if (mensaje) {
       setErrorForm(mensaje);
       return;
@@ -184,20 +88,20 @@ export default function CardExtraReparaciones() {
     try {
       const creados = await crearExtras({
         tipo,
-        descripcion,
+        descripcion: esOtro ? descripcion.trim() : "",
         trabajadorId,
         valor,
         procesoIds: [...seleccion],
       });
-      guardarUltimoValor(tipo, valor);
+      guardarUltimoValorExtra(tipo, valor);
       showSuccess(
         `${creados} ${creados === 1 ? "registro creado" : "registros creados"}. Saldrán en la próxima nómina.`,
       );
-      setSeleccion(new Set());
+      limpiar();
       setDescripcion("");
       setErrorForm("");
-    } catch (error) {
-      showError(getAppErrorMessage(error));
+    } catch (err) {
+      showError(getAppErrorMessage(err));
     }
   };
 
@@ -242,46 +146,15 @@ export default function CardExtraReparaciones() {
             )}
           </div>
 
-          <div className="extra-card__bloque">
-            <span className="extra-card__label">Cofres terminados</span>
-            <SearchBar
-              value={busqueda}
-              onChange={(v) => {
-                setBusqueda(v);
-                resetPage();
-              }}
-              placeholder="Buscar por código, referencia o color"
-            />
-            {cargandoCofres && (
-              <p className="extra-card__vacio">Cargando cofres…</p>
-            )}
-            {!cargandoCofres && totalItems === 0 && (
-              <p className="extra-card__vacio">
-                No hay cofres terminados que coincidan.
-              </p>
-            )}
-          </div>
-
-          {!cargandoCofres && totalItems > 0 && (
-            <div className="extra-card__tabla">
-              <Table
-                columns={columnas}
-                data={paginatedData}
-                rowKey="id"
-                onRowClick={(p) => alternar(p.id)}
-                rowClassName={(p) =>
-                  seleccion.has(p.id) ? "row-selected" : ""
-                }
-              />
-              <Pagination
-                totalItems={totalItems}
-                limit={limit}
-                page={page}
-                onPageChange={setPage}
-                onLimitChange={setLimit}
-              />
-            </div>
-          )}
+          <TablaCofresExtra
+            historial={historial}
+            cargando={cargandoCofres}
+            error={errorCofres ? getAppErrorMessage(errorCofres) : null}
+            onReintentar={refetch}
+            seleccion={seleccion}
+            onToggle={onToggleCofre}
+            onTogglePagina={onTogglePagina}
+          />
 
           <div className="extra-card__grid">
             <div className="extra-card__bloque">
@@ -297,7 +170,11 @@ export default function CardExtraReparaciones() {
                   setErrorForm("");
                 }}
                 options={opcionesTrabajador}
-                placeholder="Selecciona un trabajador"
+                placeholder={
+                  cargandoTrabajadores
+                    ? "Cargando trabajadores…"
+                    : "Selecciona un trabajador"
+                }
               />
             </div>
 
@@ -338,6 +215,14 @@ export default function CardExtraReparaciones() {
                 <>
                   {seleccion.size} {seleccion.size === 1 ? "cofre" : "cofres"} ×{" "}
                   {pesos(Number(valor) || 0)} = <strong>{pesos(total)}</strong>
+                  {" · "}
+                  <button
+                    type="button"
+                    className="btn btn-outline-secondary"
+                    onClick={limpiar}
+                  >
+                    Limpiar selección
+                  </button>
                 </>
               )}
             </p>
@@ -348,11 +233,7 @@ export default function CardExtraReparaciones() {
               onClick={registrar}
               disabled={creando}
             >
-              {creando
-                ? "Registrando…"
-                : seleccion.size > 0
-                  ? `Registrar ${seleccion.size}`
-                  : "Registrar"}
+              {creando ? "Registrando…" : "Registrar"}
             </button>
           </div>
         </div>
