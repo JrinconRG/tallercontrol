@@ -18,4 +18,6 @@ export const extraCofreMapper = (row) =>
     pagado: row.ext_pagado,
     nominaId: row.ext_nomina_id,
     fechaPago: row.fecha_pago,
+    nombreCliente: row.cliente_nombre,
+    pedidoId: row.pedido_id,
   });
