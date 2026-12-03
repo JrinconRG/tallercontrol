@@ -1,6 +1,18 @@
+import { useState } from "react";
+import Tabs from "../../../../components/tabs/Tabs";
+import TabPanel from "../../../../components/tabs/TabPanel";
 import CardExtraReparaciones from "../components/CardExtraReparasiones";
+import CardHistorialReparaciones from "../components/CardHistorialReparaciones";
+
+const ID = "reparaciones";
+const PESTANAS = [
+  { value: "crear", label: "Cofres por asignar", icon: "Package" },
+  { value: "historial", label: "Historial de reparaciones", icon: "History" },
+];
 
 export default function ReparacionesPage() {
+  const [activeTab, setActiveTab] = useState("crear");
+
   return (
     <div className="page-content-reparaciones">
       <div className="header-page">
@@ -9,7 +21,21 @@ export default function ReparacionesPage() {
           Gestiona las reparaciones y empaques de los cofres
         </p>
       </div>
-      <CardExtraReparaciones />
+
+      <Tabs
+        idBase={ID}
+        label="Secciones de reparaciones"
+        items={PESTANAS}
+        value={activeTab}
+        onChange={setActiveTab}
+      />
+
+      <TabPanel idBase={ID} value="crear" activo={activeTab}>
+        <CardExtraReparaciones />
+      </TabPanel>
+      <TabPanel idBase={ID} value="historial" activo={activeTab}>
+        <CardHistorialReparaciones />
+      </TabPanel>
     </div>
   );
 }
