@@ -112,6 +112,18 @@ describe("Regresion:  Tarifas", () => {
     });
   });
 
+  test("formatea los miles mientras se escribe y conserva el cursor", async () => {
+    render(<Tarifas />);
+    await selectTrabajador();
+
+    const input = await screen.findByPlaceholderText("0");
+    fireEvent.focus(input);
+    fireEvent.change(input, { target: { value: "1000" } });
+
+    expect(input).toHaveValue("1.000");
+    expect(input.selectionStart).toBe(5);
+  });
+
   test("CP-1.4: Debe manejar el flujo de guardado exitoso", async () => {
     // ARRANGE
     const cambio = [{ cofreId: 1, cargoId: 10, valor: 60000 }];
