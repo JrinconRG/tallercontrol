@@ -1,4 +1,5 @@
 .app-layout {
+  --a11y-fab-space: 5.5rem;
   display: grid;
   grid-template-columns: 16.25rem minmax(0, 1fr);
   grid-template-rows: 4.375rem 1fr;
@@ -36,7 +37,79 @@
 .page-mini-info{
   font-size: var(--font-subtitle);
 }
+/* =====================================================================
+   Pestañas globales (tabs de página)
+   ===================================================================== */
+.tabs-container {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--bg-border);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
 
+.tabs-container::-webkit-scrollbar {
+  display: none;
+}
+
+.tabs-container .tab-button {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  border: none;
+  border-radius: 8px;
+  background: var(--neutral-200);
+  box-shadow: none;
+  color: var(--text-items);
+  font: inherit;
+  font-size: var(--font-body);
+  font-weight: 500;              /* mismo peso en todos los estados: no hay saltos */
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.tabs-container .tab-button:hover {
+  background: var(--neutral-300);
+  color: var(--text-primary);
+}
+
+.tabs-container .tab-button:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--brand-200);
+}
+
+/* Activa */
+.tabs-container .tab-button.active {
+  background: var(--brand-100);
+  color: var(--brand-700);
+}
+
+.tabs-container .tab-button.active:hover {
+  background: var(--brand-200);
+}
+
+/* Contador: siempre sobre blanco para que se lea */
+.tabs-container .tab-button__count {
+  padding: 1px 0.5rem;
+  border-radius: 10px;
+  background: var(--bg-card-login);
+  color: var(--text-secondary);
+  font-size: var(--font-caption);
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.tabs-container .tab-button.active .tab-button__count {
+  color: var(--brand-700);
+}
 /* At larger text scales, preserve readable navigation and prevent clipping. */
 html[data-text-scale="150"] .app-layout,
 html[data-text-scale="200"] .app-layout {
@@ -130,3 +203,8 @@ html[data-text-scale="200"] .app-layout[data-role="trabajador"] {
   grid-template-columns: 8rem minmax(0, 1fr);
 }
 
+.main-content {
+  padding: 1.5rem 1.5rem var(--a11y-fab-space);
+  overflow-y: auto;
+  min-width: 0;
+}
