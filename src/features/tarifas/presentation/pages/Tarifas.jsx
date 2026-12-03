@@ -5,8 +5,13 @@ import { useTrabajadoresSelect } from "../../../Trabajadores/application/hooks/u
 import Table from "../../../../components/Table/Table";
 import TableHeader from "../../../../components/Table/TableHeader";
 import Card from "../../../../components/card/Card";
+import {
+  calcularPosicionCursorTarifa,
+  formatearTarifa,
+  normalizarEntradaTarifa,
+} from "../../utils/tarifaInput";
 import "./Tarifas.css";
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useToast } from "../../../../hooks/useToast";
 import { getAppErrorMessage } from "../../../../shared/errors/getAppErrorMessage";
 import { obtenerIniciales } from "../../../../utils/ObtenerIniciales";
@@ -17,7 +22,19 @@ export default function Tarifas() {
   const [matrizEditable, setMatrizEditable] = useState({});
   const [matrizOriginal, setMatrizOriginal] = useState({});
   const [celdaEnEdicion, setCeldaEnEdicion] = useState(null);
+  const inputTarifaRef = useRef(null);
+  const posicionCursorRef = useRef(null);
   const { showSuccess, showError, showInfo } = useToast();
+
+  useLayoutEffect(() => {
+    if (posicionCursorRef.current === null || !inputTarifaRef.current) return;
+
+    inputTarifaRef.current.setSelectionRange(
+      posicionCursorRef.current,
+      posicionCursorRef.current,
+    );
+    posicionCursorRef.current = null;
+  }, [matrizEditable]);
 
   // hook Obtener tarifas y trabajadores
   const {
@@ -83,7 +100,8 @@ export default function Tarifas() {
             <input
               type="text"
               inputMode="decimal"
-              value={estaEnEdicion ? valor : formatearTarifa(valor)}
+              ref={estaEnEdicion ? inputTarifaRef : null}
+              value={formatearTarifa(valor)}
               placeholder="0"
               onFocus={() => setCeldaEnEdicion(celda)}
               onBlur={() => setCeldaEnEdicion(null)}
@@ -93,20 +111,23 @@ export default function Tarifas() {
                 }
               }}
               onPaste={(e) => {
-                if (!/^\d*[.,]?\d*$/.test(e.clipboardData.getData("text"))) {
+                if (!/^[\d.,]*$/.test(e.clipboardData.getData("text"))) {
                   e.preventDefault();
                 }
               }}
-              onChange={(e) =>
-                handleChange(
-                  row.cofreId,
-                  cargo.id,
-                  e.target.value
-                    .replace(",", ".")
-                    .replace(/[^\d.]/g, "")
-                    .replace(/\.(?=.*\.)/g, ""),
-                )
-              }
+              onChange={(e) => {
+                const entrada = e.target.value;
+                const posicionCursor = e.target.selectionStart ?? entrada.length;
+                const valorNormalizado = normalizarEntradaTarifa(entrada);
+                const valorFormateado = formatearTarifa(valorNormalizado);
+
+                posicionCursorRef.current = calcularPosicionCursorTarifa(
+                  entrada,
+                  posicionCursor,
+                  valorFormateado,
+                );
+                handleChange(row.cofreId, cargo.id, valorNormalizado);
+              }}
               className={
                 valor !== null && valor !== ""
                   ? "input-con-precio"
@@ -118,15 +139,6 @@ export default function Tarifas() {
       },
     })),
   ];
-
-  function formatearTarifa(valor) {
-    if (valor === null || valor === "") return "";
-    const [entero, decimal] = String(valor).split(".");
-    const enteroFormateado = entero.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
-    return decimal === undefined
-      ? enteroFormateado
-      : `${enteroFormateado},${decimal}`;
-  }
 
   // 🔹 Cambio en celda
   function handleChange(cofreId, cargoId, valor) {
