@@ -33,6 +33,8 @@ export class ExtraCofre {
     pagado,
     nominaId,
     fechaPago,
+    nombreCliente,
+    pedidoId,
   }) {
     this.id = id;
     this.procesoId = procesoId;
@@ -50,6 +52,12 @@ export class ExtraCofre {
     this.pagado = pagado;
     this.nominaId = nominaId;
     this.fechaPago = fechaPago;
+    this.nombreCliente = nombreCliente;
+    this.pedidoId = pedidoId;
+  }
+
+  estaAsignado() {
+    return this.pedidoId != null;
   }
 
   estaPagado() {
