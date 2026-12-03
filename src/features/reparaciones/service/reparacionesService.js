@@ -12,6 +12,17 @@ export async function obtenerExtrasPorProceso(procesoId) {
   return data;
 }
 
+export async function obtenerTodosLosExtras() {
+  const { data, error } = await supabase
+    .from("vw_extras_cofre")
+    .select("*")
+    .order("ext_fecha", { ascending: false })
+    .order("ext_id", { ascending: false });
+
+  if (error) throw error;
+  return data;
+}
+
 export async function crearExtrasEnLote(params) {
   const { data, error } = await supabase.rpc("fn_crear_extras", params);
 
