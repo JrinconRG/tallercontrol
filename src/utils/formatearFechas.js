@@ -28,3 +28,6 @@ export const formatPeriodo = (inicio, fin) => {
   if (!aFecha(inicio) || !aFecha(fin)) return "—";
   return `${formatFechaCorta(inicio)} — ${formatFechaCorta(fin)}`;
 };
+
+/** Fecha → milisegundos para comparar/ordenar. Si es inválida o null → 0 */
+export const aTimestamp = (valor) => aFecha(valor)?.getTime() ?? 0;
