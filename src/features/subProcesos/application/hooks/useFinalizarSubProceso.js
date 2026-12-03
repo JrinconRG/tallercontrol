@@ -5,13 +5,19 @@ export const useFinalizarSubProceso = () => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (datos) => subProcesosRepository.finishSubproceso(datos),
-    onSuccess: () => {
-      queryClient.invalidateQueries({
-        queryKey: ["informacion-subProceso-actual"],
-      });
-      queryClient.invalidateQueries({
-        queryKey: ["historial-subprocesos-pendientes"],
-      });
+    onSuccess: async () => {
+      await Promise.all([
+        queryClient.invalidateQueries({
+          queryKey: ["informacion-subProceso-actual"],
+        }),
+        queryClient.invalidateQueries({
+          queryKey: ["historial-subprocesos-pendientes"],
+        }),
+        queryClient.invalidateQueries({
+          queryKey: ["historial-procesos"],
+        }),
+        queryClient.invalidateQueries({ queryKey: ["procesos-gerente"] }),
+      ]);
     },
   });
 };

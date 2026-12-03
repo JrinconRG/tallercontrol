@@ -8,8 +8,11 @@ export const useCrearProceso = () => {
     mutationFn: ({ referenciaId, colorId }) =>
       ProcesoRepository.crear(referenciaId, colorId),
 
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["procesos-activos"] });
+    onSuccess: async () => {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["procesos-activos"] }),
+        queryClient.invalidateQueries({ queryKey: ["procesos-gerente"] }),
+      ]);
     },
   });
 };

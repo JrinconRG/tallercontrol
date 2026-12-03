@@ -7,10 +7,13 @@ export const useCrearSubproceso = () => {
   return useMutation({
     mutationFn: ({ cargoId, procesoId, trabajadorId }) =>
       subProcesosRepository.createSubproceso(cargoId, procesoId, trabajadorId),
-    onSuccess: () => {
-      queryClient.invalidateQueries({
-        queryKey: ["informacion-subProceso-actual"],
-      });
+    onSuccess: async () => {
+      await Promise.all([
+        queryClient.invalidateQueries({
+          queryKey: ["informacion-subProceso-actual"],
+        }),
+        queryClient.invalidateQueries({ queryKey: ["procesos-gerente"] }),
+      ]);
     },
   });
 };

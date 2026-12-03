@@ -1,3 +1,5 @@
+import { aTimestamp } from "../../../../utils/formatearFechas";
+
 export class SubProceso {
   constructor({
     id,
@@ -51,6 +53,9 @@ export class SubProceso {
   }
   esPagado() {
     return this.pagado === true;
+  }
+  obtenerUltimaActividad() {
+    return Math.max(aTimestamp(this.fechaInicio), aTimestamp(this.fechaFin));
   }
 
   duracionFormateada() {
