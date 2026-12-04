@@ -25,3 +25,23 @@
 .custom-table.drawer-table {
     min-width: 640px;
 }
+
+
+
+/* Celda de dos líneas en las tablas del drawer */
+.drawer-cofre__celda {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.drawer-cofre__celda-principal {
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.drawer-cofre__celda-secundaria {
+  font-size: var(--font-small);
+  color: var(--text-secondary);
+}

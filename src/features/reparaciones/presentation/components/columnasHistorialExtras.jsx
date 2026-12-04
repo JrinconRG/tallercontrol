@@ -3,6 +3,7 @@ import { pesos } from "../../../../utils/formatearPesos";
 import { formatFechaCorta } from "../../../../utils/formatearFechas";
 import EstadoPagoBadge from "./EstadoPagoBadge";
 import AccionesExtra from "./AccionesExtra";
+import ColorBadge from "../../../../components/colorBadge/ColorBadge";
 
 export const crearColumnasHistorial = ({
   confirmandoId,
@@ -20,6 +21,16 @@ export const crearColumnasHistorial = ({
   { key: "codigoCofre", label: "Código", width: 90 },
   { key: "referenciaNombre", label: "Referencia", width: 90 },
   { key: "etiqueta", label: "Detalle" },
+  {
+    key: "color",
+    label: "Color",
+    render: (row) =>
+      row.color ? (
+        <ColorBadge color={row.color} colorHex={row.colorHex} />
+      ) : (
+        "—"
+      ),
+  },
   {
     key: "nombreCliente",
     label: "Cliente",

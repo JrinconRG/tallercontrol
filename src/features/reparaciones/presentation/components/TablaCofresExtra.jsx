@@ -4,6 +4,7 @@ import Pagination from "../../../../components/pagination/Pagination";
 import SearchBar from "../../../../components/ui/seachBar";
 import { usePagination } from "../../../../hooks/usePagination";
 import { formatFechaCorta } from "../../../../utils/formatearFechas";
+import ColorBadge from "../../../../components/colorBadge/ColorBadge";
 
 export default function TablaCofresExtra({
   historial,
@@ -68,22 +69,9 @@ export default function TablaCofresExtra({
     {
       key: "color",
       label: "Color",
-      render: (proceso) =>
-        proceso.color ? (
-          <span
-            style={{ display: "inline-flex", alignItems: "center", gap: 6 }}
-          >
-            <span
-              aria-hidden="true"
-              style={{
-                width: 10,
-                height: 10,
-                borderRadius: "50%",
-                backgroundColor: proceso.colorHex,
-              }}
-            />
-            {proceso.color}
-          </span>
+      render: (row) =>
+        row.color ? (
+          <ColorBadge color={row.color} colorHex={row.colorHex} />
         ) : (
           "—"
         ),

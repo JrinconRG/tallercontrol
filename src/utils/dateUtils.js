@@ -1,29 +1,8 @@
-/**
- * Convierte cualquier string de fecha de la BD (con/sin hora, UTC o local)
- * a un objeto Date local respetando el año, mes y día textuales.
- * Evita desfasajes de zona horaria (UTC-5 Colombia, etc).
- *
- * @param {string | Date} fecha
- * @returns {Date | null}
- */
-export function parseFechaLocal(fecha) {
-  if (!fecha) return null;
-  if (fecha instanceof Date) return fecha;
-
-  // Si viene algo como "2026-08-06 05:00:00+00" o "2026-08-10"
-  const str = String(fecha).trim();
-  const fechaLimpia = str.split("T")[0].split(" ")[0]; // Obtiene solo "YYYY-MM-DD"
-  const [year, month, day] = fechaLimpia.split("-").map(Number);
-
-  if (!year || !month || !day) return null;
-
-  // Retorna Date local exacto a medianoche 00:00:00
-  return new Date(year, month - 1, day);
-}
+const ZONA_COLOMBIA = "America/Bogota";
+const SOLO_FECHA = /^\d{4}-\d{2}-\d{2}$/;
 
 /**
- * Normaliza un string ISO/PostgreSQL para cálculos de diferencia de tiempo.
- * Reemplaza espacios por 'T' para evitar errores de parseo en Safari/Firefox.
+ * Normaliza un string ISO/PostgreSQL para poder crear un Date.
  *
  * @param {string | Date} fecha
  * @returns {Date}
@@ -44,13 +23,41 @@ export function normalizarFechaUTC(fecha) {
     str += "Z";
   }
 
+  // "+00" no se puede leer: se completa a "+00:00"
+  str = str.replace(/(T.*[+-]\d{2})$/, "$1:00");
+
   return new Date(str);
+}
+
+/**
+ * Devuelve el día calendario como Date a medianoche local.
+ * - "YYYY-MM-DD" se respeta tal cual.
+ * - Un timestamp se convierte primero al día de Colombia.
+ *
+ * @param {string | Date} fecha
+ * @returns {Date | null}
+ */
+export function parseFechaLocal(fecha) {
+  if (!fecha) return null;
+  if (fecha instanceof Date) return fecha;
+
+  let dia = String(fecha).trim();
+
+  if (!SOLO_FECHA.test(dia)) {
+    const instante = normalizarFechaUTC(dia);
+    if (Number.isNaN(instante.getTime())) return null;
+    dia = instante.toLocaleDateString("en-CA", { timeZone: ZONA_COLOMBIA });
+  }
+
+  const [year, month, day] = dia.split("-").map(Number);
+  if (!year || !month || !day) return null;
+
+  return new Date(year, month - 1, day);
 }
 
 export const aFechaYMD = (valor) => {
   if (!valor) return null;
-  if (typeof valor === "string" && /^\d{4}-\d{2}-\d{2}$/.test(valor))
-    return valor;
+  if (typeof valor === "string" && SOLO_FECHA.test(valor)) return valor;
   const d = valor instanceof Date ? valor : new Date(valor);
   const p = (n) => String(n).padStart(2, "0");
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;

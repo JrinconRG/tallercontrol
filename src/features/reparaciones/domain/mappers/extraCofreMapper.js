@@ -12,6 +12,7 @@ export const extraCofreMapper = (row) =>
     trabajadorNombre: row.trabajador_nombre,
     referenciaNombre: row.referencia,
     color: row.color,
+    colorHex: row.colorhex,
     valor: Number(row.ext_valor ?? 0),
     fecha: row.ext_fecha,
     observaciones: row.ext_observaciones,

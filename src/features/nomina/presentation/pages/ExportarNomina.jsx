@@ -263,7 +263,7 @@ export default function ExportarNomina() {
       <div className="page-nomina-footer">
         <button
           className="btn btn-primary nomina-btn-continuar"
-          onClick={() => navigate("/gerente/nomina/fecha")}
+          onClick={() => navigate("/gerente/nomina/historial")}
         >
           Finalizar
         </button>

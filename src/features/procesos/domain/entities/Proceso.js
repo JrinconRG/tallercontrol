@@ -1,3 +1,5 @@
+import { aTimestamp } from "../../../../utils/formatearFechas";
+
 export class Proceso {
   constructor({
     id,
@@ -20,6 +22,8 @@ export class Proceso {
     color,
     colorHex,
     asignado,
+    extras,
+    totalExtras,
   }) {
     this.id = id;
     this.totalAcumulado = totalAcumulado;
@@ -41,6 +45,8 @@ export class Proceso {
     this.color = color;
     this.colorHex = colorHex;
     this.asignado = asignado;
+    this.extras = extras ?? [];
+    this.totalExtras = totalExtras ?? 0;
   }
   estaActivo() {
     return this.estado === "activo" || this.estado === "en_proceso";
@@ -48,11 +54,31 @@ export class Proceso {
   estaFinalizado() {
     return this.estado === "finalizado";
   }
+  obtenerUltimaActividad() {
+    return Math.max(
+      aTimestamp(this.fechaInicio),
+      aTimestamp(this.fechaFin),
+      ...this.detalleSubprocesos.map((sub) => sub.obtenerUltimaActividad()),
+    );
+  }
+  obtenerTotalCofre() {
+    return Number(this.totalAcumulado ?? 0) + Number(this.totalExtras ?? 0);
+  }
+
+  obtenerEstadoPago() {
+    const items = [...this.detalleSubprocesos, ...this.extras];
+    if (items.length === 0) return this.pagado ? "pagado" : "pendiente";
+
+    const pagados = items.filter((item) => item.pagado).length;
+    if (pagados === items.length) return "pagado";
+    return pagados > 0 ? "parcial" : "pendiente";
+  }
 
   obtenerEstadoDetallado() {
-    const todasFinalizadas = this.detalleSubprocesos.every((sub) =>
-      sub.estaFinalizado(),
-    );
+    const todasFinalizadas =
+      this.detalleSubprocesos.length > 0 &&
+      this.detalleSubprocesos.every((sub) => sub.estaFinalizado());
+
     if (todasFinalizadas) {
       return "Completado";
     }

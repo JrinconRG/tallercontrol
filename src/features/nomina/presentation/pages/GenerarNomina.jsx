@@ -8,6 +8,7 @@ import { useGetResumenNomina } from "../../application/hooks/useObtenerResumenNo
 import { useGetHistorialNominas } from "../../application/hooks/useObtenerHistorialNominas";
 import { useState, useMemo } from "react";
 import { parseFechaLocal } from "../../../../utils/dateUtils";
+import { pesos } from "../../../../utils/formatearPesos";
 
 export default function GenerarNomina() {
   const navigate = useNavigate();
@@ -38,6 +39,14 @@ export default function GenerarNomina() {
   }, [nominasHistoricas]);
 
   console.log("rangosDeshabilitados", rangosDeshabilitados);
+  console.table(
+    (nominasHistoricas ?? []).slice(0, 3).map((n, i) => ({
+      inicioCrudo: String(n.fechaInicio),
+      finCrudo: String(n.fechaFin),
+      desde: rangosDeshabilitados[i]?.from.toDateString(),
+      hasta: rangosDeshabilitados[i]?.to.toDateString(),
+    })),
+  );
 
   const { resumenNomina, loading } = useGetResumenNomina(
     fechas.from,
@@ -109,7 +118,11 @@ export default function GenerarNomina() {
                   Valor acumulado:
                 </p>
                 <p className="page-nomina-info-value">
-                  {loading ? "..." : (resumenNomina?.totalValor ?? "—")}
+                  {loading
+                    ? "..."
+                    : resumenNomina?.totalValor != null
+                      ? pesos(resumenNomina.totalValor)
+                      : "—"}
                 </p>
               </div>
               <div className="page-nomina-info-item">

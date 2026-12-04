@@ -8,7 +8,12 @@ const ESTADO_LABEL = {
   pendiente: "Pendiente",
 };
 
-export default function Stepper({ fases = [], selectedId, onSelectFase }) {
+export default function Stepper({
+  fases = [],
+  selectedId,
+  onSelectFase,
+  bloquearPendientes = false,
+}) {
   const sorted = [...fases].sort(
     (a, b) => (a.ordenProceso ?? 0) - (b.ordenProceso ?? 0),
   );
@@ -38,11 +43,13 @@ export default function Stepper({ fases = [], selectedId, onSelectFase }) {
         const id = fase.id ?? `fase-${i}`;
         const estado = fase.estado ?? "pendiente";
         const isSelected = String(selectedId) === String(id);
+        const bloqueada = bloquearPendientes && estado === "pendiente";
 
         return (
           <div key={id} className="sf-step">
             <button
               type="button"
+              disabled={bloqueada}
               className={[
                 "sf-btn",
                 `sf-btn--${estado}`,
@@ -81,6 +88,7 @@ Stepper.propTypes = {
       id: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
       cargoNombre: PropTypes.string,
       ordenProceso: PropTypes.number,
+      bloquearPendientes: PropTypes.bool,
       estado: PropTypes.oneOf(["finalizado", "en_proceso", "pendiente"]),
     }),
   ),

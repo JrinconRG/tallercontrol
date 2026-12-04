@@ -1,0 +1,149 @@
+/* Header con el color del cofre */
+.drawer .drawer-header--cofre {
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.drawer .drawer-header--color {
+  background-color: var(--cofre-color);
+  color: var(--cofre-texto);
+  border-bottom: none;
+}
+
+.drawer .drawer-cofre__eyebrow {
+  margin: 0 0 2px;
+  font-size: var(--font-caption);
+  opacity: 0.85;
+}
+
+.drawer .drawer-cofre__titulo {
+  margin: 0 0 8px;
+  font-size: var(--font-title);
+  font-weight: 600;
+  line-height: var(--line-height-tight);
+  color: inherit;
+}
+
+.drawer .drawer-cofre__meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  font-size: var(--font-small);
+  color: inherit;
+}
+
+.drawer-cofre__dato {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Píldora con el nombre del color: translúcida, se adapta al fondo */
+/* Píldora sólida: legible sin importar el color del header */
+.drawer-cofre__color {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 12px;
+  background-color: var(--bg-card-login);
+  color: var(--text-primary);
+  font-size: var(--font-small);
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.drawer-cofre__color-punto {
+  flex-shrink: 0;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background-color: var(--cofre-color, var(--neutral-400));
+  border: 1px solid var(--neutral-400); /* para que se vea aunque el cofre sea blanco */
+}
+
+.drawer-cofre__cerrar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  border: 1px solid color-mix(in srgb, currentColor 40%, transparent);
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.drawer-cofre__cerrar:hover {
+  background-color: color-mix(in srgb, currentColor 15%, transparent);
+}
+
+.drawer-cofre__cerrar:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+/* Métricas */
+.drawer-cofre__metricas {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+/* Secciones */
+.drawer-cofre__bloque {
+  margin-bottom: 20px;
+}
+
+.drawer-cofre__bloque:last-child {
+  margin-bottom: 0;
+}
+
+.drawer-cofre__seccion {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.drawer-cofre__titulo-seccion {
+  margin: 0;
+  font-size: var(--font-body);
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.drawer-cofre__conteo {
+  font-size: var(--font-caption);
+  color: var(--text-secondary);
+}
+
+@media (max-width: 520px) {
+  .drawer-cofre__metricas {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Celda de dos líneas en las tablas del drawer */
+.drawer-cofre__celda {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.drawer-cofre__celda-principal {
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.drawer-cofre__celda-secundaria {
+  font-size: var(--font-small);
+  color: var(--text-secondary);
+}

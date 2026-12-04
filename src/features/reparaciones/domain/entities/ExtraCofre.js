@@ -35,6 +35,7 @@ export class ExtraCofre {
     fechaPago,
     nombreCliente,
     pedidoId,
+    colorHex,
   }) {
     this.id = id;
     this.procesoId = procesoId;
@@ -54,6 +55,7 @@ export class ExtraCofre {
     this.fechaPago = fechaPago;
     this.nombreCliente = nombreCliente;
     this.pedidoId = pedidoId;
+    this.colorHex = colorHex;
   }
 
   estaAsignado() {

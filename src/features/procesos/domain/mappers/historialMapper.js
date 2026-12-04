@@ -1,6 +1,6 @@
 import { Proceso } from "../entities/Proceso";
 import { SubProceso } from "../../../subProcesos/domain/entities/SubProceso";
-
+import { extraCofreMapper } from "../../../reparaciones/domain/mappers/extraCofreMapper";
 export const historialProcesosMapper = (data) => {
   // Manejamos si viene un solo objeto o un array
   const items = Array.isArray(data) ? data : [data];
@@ -20,6 +20,8 @@ export const historialProcesosMapper = (data) => {
 
       asignado: item.asignado_a,
       pagado: item.pro_pagado,
+      extras: (item.extras ?? []).map(extraCofreMapper),
+      totalExtras: Number(item.total_extras ?? 0),
       detalleSubprocesos: item.detalle_subprocesos.map(
         (sub) =>
           new SubProceso({
