@@ -1,0 +1,15 @@
+.proceso-card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;            /* la franja respeta el radio de las esquinas */
+  border: 1px solid var(--bg-border);
+  border-radius: var(--radius-md);
+  background: var(--bg-card-login);
+}
+
+.proceso-card__cuerpo {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 16px 18px 18px;
+}

@@ -1,0 +1,14 @@
+.estado-tabla {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
+  padding: 12px;
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+}
+
+.estado-tabla p {
+  margin: 0;
+}

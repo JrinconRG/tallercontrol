@@ -1,0 +1,30 @@
+.cofre-banda {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0.875rem 1.125rem;
+  background-color: var(--neutral-200);
+  color: var(--text-primary);
+}
+
+/* Con color de cofre válido: fondo del cofre y texto calculado */
+.cofre-banda--color {
+  background-color: var(--cofre-color);
+  color: var(--cofre-texto);
+}
+
+.cofre-banda__titulo {
+  margin: 0;
+  font-size: var(--font-title);
+  font-weight: 600;
+  line-height: var(--line-height-tight);
+  color: inherit;
+}
+
+.cofre-banda__subtitulo {
+  margin: 2px 0 0;
+  font-size: var(--font-small);
+  color: inherit;
+  opacity: 0.9;
+}

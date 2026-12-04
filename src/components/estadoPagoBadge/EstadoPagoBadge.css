@@ -1,0 +1,20 @@
+.badge-pago {
+  padding: 2px 8px;
+  border-radius: 8px;
+  font-size: 0.8rem;
+  white-space: nowrap;
+}
+.badge-pago--pagado {
+  background: var(--bg-success, #e6f4ea);
+  color: var(--text-success, #1e6b3a);
+}
+.badge-pago--pendiente {
+  background: var(--bg-warning, #fff4e0);
+  color: var(--text-warning, #8a5a00);
+}
+
+/* agregar a EstadoPagoBadge.css */
+.badge-pago--parcial {
+  background: var(--bg-info, #e5f0fd);
+  color: var(--text-info, #0b5cad);
+}
