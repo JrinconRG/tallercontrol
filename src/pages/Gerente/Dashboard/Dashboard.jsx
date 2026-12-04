@@ -1,132 +1,41 @@
-import { useState, useEffect, useMemo } from "react";
+import { useState } from "react";
 import { Outlet } from "react-router-dom";
 import { useGetDetallesProcesoGerente } from "../../../features/procesos/application/hooks/useObtenerDetallesProcesoGerente";
-import Stepper from "../../../components/Stepper/Stepper";
-import Card from "../../../components/card/Card";
-import FaseDetalle from "../../../components/faseDetalle/FaseDetalle";
+import { useFiltrosDashboard } from "../../../features/procesos/application/hooks/useFiltrosDashboard";
+import TarjetaProceso from "../../../features/procesos/presentation/components/TarjetaProceso";
 import MostrarImagenesModal from "../../../components/mostrarImagenModal/MostrarImagenModal";
 import Pagination from "../../../components/pagination/Pagination";
 import SearchBar from "../../../components/ui/seachBar";
 import Select from "../../../components/ui/select";
-import ColorBadge from "../../../components/colorBadge/ColorBadge";
 import "./Dashboard.css";
 
 export default function Dashboard() {
-  const [faseDetalle, setFaseDetalle] = useState({});
+  // Por cofre se guarda solo el id de la fase abierta
+  const [fasesAbiertas, setFasesAbiertas] = useState({});
   const [modalFotos, setModalFotos] = useState(null);
-  //pagination
-  const [page, setPage] = useState(1);
-  const [limit, setLimit] = useState(10);
 
-  //filtros
-  const [search, setSearch] = useState("");
-  const [selectedReference, setSelectedReference] = useState("");
-  const [selectedEstado, setSelectedEstado] = useState("");
-  const [selectedColor, setSelectedColor] = useState("");
-  const [sortOrder, setSortOrder] = useState("recent"); // 'recent' o 'oldest
-
-  //hook para traer los procesos activos
-  const { detallesProcesoGerente, loading, error } =
+  const { detallesProcesoGerente, loading, error, refetch, isFetching } =
     useGetDetallesProcesoGerente();
 
-  // Si los filtros cambian, reiniciamos a la page 1
-  useEffect(() => {
-    setPage(1);
-  }, [search, selectedReference, selectedEstado, selectedColor, sortOrder]);
+  const {
+    filtros,
+    setFiltro,
+    limpiarFiltros,
+    hayFiltrosActivos,
+    opciones,
+    datosFiltrados,
+    datosPaginados,
+    paginacion,
+  } = useFiltrosDashboard(detallesProcesoGerente);
 
-  //opciones para los selects
-  const opcionesReferencias = useMemo(() => {
-    const referencias = detallesProcesoGerente.map((p) =>
-      p.referenciaNombre?.trim(),
-    );
-    const unicas = [...new Set(referencias)].filter(Boolean);
-    return unicas.map((ref) => ({ value: ref, label: ref }));
-  }, [detallesProcesoGerente]);
-
-  const opcionesEstados = useMemo(() => {
-    const estadosCalculados = detallesProcesoGerente.map((p) =>
-      p.obtenerEstadoDetallado(),
-    );
-    const unicas = [...new Set(estadosCalculados)].filter(Boolean);
-    return unicas.map((est) => ({ value: est, label: est }));
-  }, [detallesProcesoGerente]);
-
-  const opcionesColores = useMemo(() => {
-    const mapa = new Map();
-    detallesProcesoGerente.forEach((p) => {
-      if (p.color && !mapa.has(p.color)) {
-        mapa.set(p.color, p.colorHex);
-      }
-    });
-    return [...mapa.entries()].map(([nombre, hex]) => ({
-      value: nombre,
-      label: nombre,
-      color: hex,
+  const alternarFase = (procesoId, faseId) =>
+    setFasesAbiertas((prev) => ({
+      ...prev,
+      [procesoId]: prev[procesoId] === faseId ? null : faseId,
     }));
-  }, [detallesProcesoGerente]);
 
-  const opcionesOrden = [
-    { value: "recent", label: "Más recientes primero" },
-    { value: "oldest", label: "Más antiguos primero" },
-  ];
-
-  const datosFiltradosyOrdenados = useMemo(() => {
-    const term = search.trim().toLowerCase();
-
-    return detallesProcesoGerente
-      .filter((p) => {
-        const estadoDetallado = p.obtenerEstadoDetallado();
-
-        const matchSearch =
-          !term ||
-          (p.codigoCofre || "").toLowerCase().includes(term) ||
-          (p.referenciaNombre || "").toLowerCase().includes(term);
-
-        const matchReference = selectedReference
-          ? p.referenciaNombre?.trim() === selectedReference.trim()
-          : true;
-
-        const matchEstado = selectedEstado
-          ? estadoDetallado === selectedEstado
-          : true;
-
-        const matchColor = selectedColor ? p.color === selectedColor : true;
-
-        return matchSearch && matchReference && matchEstado && matchColor;
-      })
-      .sort((a, b) => {
-        const fechaA = new Date(a.fechaFin);
-        const fechaB = new Date(b.fechaFin);
-        return sortOrder === "recent" ? fechaB - fechaA : fechaA - fechaB;
-      });
-  }, [
-    detallesProcesoGerente,
-    search,
-    selectedReference,
-    selectedEstado,
-    selectedColor,
-    sortOrder,
-  ]);
-
-  const datosPaginados = useMemo(() => {
-    const offset = (page - 1) * limit;
-    return datosFiltradosyOrdenados.slice(offset, offset + limit);
-  }, [datosFiltradosyOrdenados, page, limit]);
-
-  const hayFiltrosActivos =
-    search ||
-    selectedReference ||
-    selectedEstado ||
-    selectedColor ||
-    sortOrder !== "recent";
-
-  const limpiarFiltros = () => {
-    setSearch("");
-    setSelectedReference("");
-    setSelectedEstado("");
-    setSelectedColor("");
-    setSortOrder("recent");
-  };
+  const abrirFotos = (fase) =>
+    setModalFotos({ path: fase.fotosEvidencia, fase: fase.cargoNombre });
 
   if (loading) return <p>Cargando detalle...</p>;
   if (error) return <p>Error cargando datos</p>;
@@ -143,8 +52,8 @@ export default function Dashboard() {
           <div className="filter-field filter-field--search">
             <label className="filter-label">Buscar</label>
             <SearchBar
-              value={search}
-              onChange={setSearch}
+              value={filtros.search}
+              onChange={(v) => setFiltro("search", v)}
               placeholder="Código o referencia..."
             />
           </div>
@@ -152,9 +61,9 @@ export default function Dashboard() {
           <div className="filter-field">
             <label className="filter-label">Referencia</label>
             <Select
-              value={selectedReference}
-              onChange={setSelectedReference}
-              options={opcionesReferencias}
+              value={filtros.referencia}
+              onChange={(v) => setFiltro("referencia", v)}
+              options={opciones.referencias}
               placeholder="Todas"
             />
           </div>
@@ -162,9 +71,9 @@ export default function Dashboard() {
           <div className="filter-field">
             <label className="filter-label">Estado</label>
             <Select
-              value={selectedEstado}
-              onChange={setSelectedEstado}
-              options={opcionesEstados}
+              value={filtros.estado}
+              onChange={(v) => setFiltro("estado", v)}
+              options={opciones.estados}
               placeholder="Todos"
             />
           </div>
@@ -172,9 +81,9 @@ export default function Dashboard() {
           <div className="filter-field">
             <label className="filter-label">Color</label>
             <Select
-              value={selectedColor}
-              onChange={setSelectedColor}
-              options={opcionesColores}
+              value={filtros.color}
+              onChange={(v) => setFiltro("color", v)}
+              options={opciones.colores}
               placeholder="Todos"
             />
           </div>
@@ -182,9 +91,9 @@ export default function Dashboard() {
           <div className="filter-field">
             <label className="filter-label">Ordenar por</label>
             <Select
-              value={sortOrder}
-              onChange={setSortOrder}
-              options={opcionesOrden}
+              value={filtros.orden}
+              onChange={(v) => setFiltro("orden", v)}
+              options={opciones.orden}
               placeholder="Ordenar por..."
             />
           </div>
@@ -198,67 +107,44 @@ export default function Dashboard() {
               Limpiar filtros
             </button>
           )}
+          <button
+            type="button"
+            className="btn btn-secondary"
+            onClick={() => refetch()}
+            disabled={isFetching}
+          >
+            {isFetching ? "Actualizando..." : "Actualizar"}
+          </button>
         </div>
 
         <div className="filters-summary">
-          Mostrando {datosPaginados.length} de {datosFiltradosyOrdenados.length}{" "}
-          proceso{datosFiltradosyOrdenados.length !== 1 ? "s" : ""}
+          Mostrando {datosPaginados.length} de {datosFiltrados.length} proceso
+          {datosFiltrados.length !== 1 ? "s" : ""}
         </div>
       </div>
 
       <div className="page-content-dashboard-grid">
         {datosPaginados.map((proceso) => (
-          <div
+          <TarjetaProceso
             key={proceso.id}
-            className="proceso-card-shell"
-            style={{ "--proceso-color": proceso.colorHex || undefined }}
-          >
-            <Card
-              key={proceso.id}
-              title={proceso.codigoCofre}
-              description={proceso.referenciaNombre}
-              borderColor={proceso.colorHex}
-              badge={
-                <ColorBadge color={proceso.color} colorHex={proceso.colorHex} />
-              }
-            >
-              <Stepper
-                fases={proceso.detalleSubprocesos}
-                selectedId={faseDetalle[proceso.id]?.id}
-                onSelectFase={(fase) => {
-                  setFaseDetalle((prev) => ({
-                    ...prev,
-                    [proceso.id]:
-                      prev[proceso.id]?.id === fase.id ? null : fase,
-                  }));
-                }}
-              />
-              {faseDetalle[proceso.id] && (
-                <FaseDetalle
-                  fase={faseDetalle[proceso.id]}
-                  onVerFotos={(fase) =>
-                    setModalFotos({
-                      path: fase.foto,
-                      fase: fase.fase,
-                    })
-                  }
-                />
-              )}
-            </Card>
-          </div>
+            proceso={proceso}
+            faseAbiertaId={fasesAbiertas[proceso.id]}
+            onAlternarFase={alternarFase}
+            onVerFotos={abrirFotos}
+          />
         ))}
       </div>
 
       <Pagination
-        totalItems={datosFiltradosyOrdenados.length}
-        limit={limit}
-        page={page}
-        onPageChange={setPage}
-        onLimitChange={setLimit}
+        totalItems={datosFiltrados.length}
+        limit={paginacion.limit}
+        page={paginacion.page}
+        onPageChange={paginacion.setPage}
+        onLimitChange={paginacion.setLimit}
       />
 
       <MostrarImagenesModal
-        isOpen={!!modalFotos}
+        isOpen={Boolean(modalFotos?.path?.length)}
         path={modalFotos?.path}
         fase={modalFotos?.fase}
         onClose={() => setModalFotos(null)}

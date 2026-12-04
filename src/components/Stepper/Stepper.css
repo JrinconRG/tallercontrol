@@ -69,9 +69,9 @@
   box-shadow: 0 0 0 3px rgba(55, 138, 221, 0.3);
 }
 
-/* hover genérico */
-.sf-btn:hover { transform: scale(1.1); }
-
+/* hover solo en los botones activos */
+.sf-btn:not(:disabled):hover { transform: scale(1.1); }
+.sf-btn:disabled { cursor: default; }
 /* finalizado */
 .sf-btn--finalizado {
   border-color: var(--sf-done-color);
