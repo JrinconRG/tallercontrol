@@ -10,6 +10,7 @@ export default function SesionesCard() {
 
   const confirmar = async () => {
     try {
+      // Si sale bien, el store se limpia y la app redirige al login
       await cerrarTodas();
     } catch (err) {
       showError(getAppErrorMessage(err));
@@ -18,16 +19,16 @@ export default function SesionesCard() {
   };
 
   return (
-    <div className="perfil-sesiones">
-      <p className="perfil-sesiones__texto">
+    <div className="perfil-fila">
+      <p className="perfil-fila__texto">
         Cierra tu sesión en todos los equipos donde hayas entrado, incluido
-        este. Úsalo si perdiste un celular o dejaste la sesión abierta en un
-        equipo ajeno.
+        este.
       </p>
 
       {confirmando ? (
-        <fieldset
-          className="perfil-sesiones__confirmar"
+        <div
+          className="perfil-fila__acciones"
+          role="group"
           aria-label="Confirmar cierre de todas las sesiones"
         >
           <button
@@ -46,14 +47,14 @@ export default function SesionesCard() {
           >
             Cancelar
           </button>
-        </fieldset>
+        </div>
       ) : (
         <button
           type="button"
           className="btn btn-secondary"
           onClick={() => setConfirmando(true)}
         >
-          Cerrar todas las sesiones
+          Cerrar todas
         </button>
       )}
     </div>

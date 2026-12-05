@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import PropTypes from "prop-types";
 import { useToast } from "../../../../hooks/useToast";
 import { getAppErrorMessage } from "../../../../shared/errors/getAppErrorMessage";
@@ -6,39 +6,87 @@ import { useCambiarPassword } from "../../application/hooks/useCambiarPassword";
 import { validarCambioPassword } from "../../application/validarCambioPassword";
 import RequisitosPassword from "./RequisitosPassword";
 
-const FORM_VACIO = { actual: "", nueva: "", confirmacion: "" };
+const FORM_VACIO = { actual: "", nueva: "", confirmar: "" };
+const ORDEN_CAMPOS = ["actual", "nueva", "confirmar"];
+
+function CampoPassword({
+  id,
+  label,
+  autoComplete,
+  value,
+  onChange,
+  error,
+  inputRef,
+}) {
+  const errorId = `${id}-error`;
+
+  return (
+    <div className="perfil-campo">
+      <label htmlFor={id}>{label}</label>
+      <input
+        ref={inputRef}
+        id={id}
+        className="perfil-input"
+        type="password"
+        autoComplete={autoComplete}
+        value={value}
+        onChange={onChange}
+        aria-invalid={Boolean(error)}
+        aria-describedby={error ? errorId : undefined}
+      />
+      {error && (
+        <p id={errorId} className="perfil-campo__error" role="alert">
+          {error}
+        </p>
+      )}
+    </div>
+  );
+}
+
+CampoPassword.propTypes = {
+  id: PropTypes.string.isRequired,
+  label: PropTypes.string.isRequired,
+  autoComplete: PropTypes.string,
+  value: PropTypes.string.isRequired,
+  onChange: PropTypes.func.isRequired,
+  error: PropTypes.string,
+  inputRef: PropTypes.shape({ current: PropTypes.any }),
+};
 
 export default function FormCambiarPassword({ usuario }) {
   const { showSuccess, showError } = useToast();
   const { cambiarPassword, cambiando } = useCambiarPassword();
   const [form, setForm] = useState(FORM_VACIO);
-  const [errorForm, setErrorForm] = useState("");
+  const [errores, setErrores] = useState({});
 
+  const refs = {
+    actual: useRef(null),
+    nueva: useRef(null),
+    confirmar: useRef(null),
+  };
+
+  // Al escribir se limpia solo el error de ese campo
   const alCambiar = (campo) => (e) => {
     setForm((prev) => ({ ...prev, [campo]: e.target.value }));
-    setErrorForm("");
+    setErrores((prev) => ({ ...prev, [campo]: undefined }));
   };
 
   const enviar = async (e) => {
     e.preventDefault();
 
-    const { esValido, errores } = validarCambioPassword({
-      ...form,
-      confirmar: form.confirmacion,
-    });
+    const { esValido, errores: nuevosErrores } = validarCambioPassword(form);
     if (!esValido) {
-      const primerError = Object.values(errores).flat()[0];
-      setErrorForm(primerError);
+      setErrores(nuevosErrores);
+      // El foco va al primer campo con problema
+      const primero = ORDEN_CAMPOS.find((campo) => nuevosErrores[campo]);
+      refs[primero]?.current?.focus();
       return;
     }
 
     try {
-      await cambiarPassword({
-        usuario,
-        actual: form.actual,
-        nueva: form.nueva,
-      });
+      await cambiarPassword({ actual: form.actual, nueva: form.nueva });
       setForm(FORM_VACIO);
+      setErrores({});
       showSuccess("Contraseña actualizada");
     } catch (err) {
       showError(getAppErrorMessage(err));
@@ -56,50 +104,41 @@ export default function FormCambiarPassword({ usuario }) {
         hidden
       />
 
-      <div className="perfil-campo">
-        <label htmlFor="perfil-clave-actual">Contraseña actual</label>
-        <input
-          id="perfil-clave-actual"
-          className="perfil-input"
-          type="password"
-          autoComplete="current-password"
-          value={form.actual}
-          onChange={alCambiar("actual")}
+      <CampoPassword
+        id="perfil-clave-actual"
+        label="Contraseña actual"
+        autoComplete="current-password"
+        value={form.actual}
+        onChange={alCambiar("actual")}
+        error={errores.actual}
+        inputRef={refs.actual}
+      />
+
+      <div className="perfil-form__grid">
+        <CampoPassword
+          id="perfil-clave-nueva"
+          label="Nueva contraseña"
+          autoComplete="new-password"
+          value={form.nueva}
+          onChange={alCambiar("nueva")}
+          error={errores.nueva}
+          inputRef={refs.nueva}
+        />
+        <CampoPassword
+          id="perfil-clave-confirmar"
+          label="Confirmar contraseña"
+          autoComplete="new-password"
+          value={form.confirmar}
+          onChange={alCambiar("confirmar")}
+          error={errores.confirmar}
+          inputRef={refs.confirmar}
         />
       </div>
 
-      <div className="perfil-form__grid">
-        <div className="perfil-campo">
-          <label htmlFor="perfil-clave-nueva">Nueva contraseña</label>
-          <input
-            id="perfil-clave-nueva"
-            className="perfil-input"
-            type="password"
-            autoComplete="new-password"
-            value={form.nueva}
-            onChange={alCambiar("nueva")}
-          />
-        <RequisitosPassword password={form.nueva} />
-        </div>
-
-        <div className="perfil-campo">
-          <label htmlFor="perfil-clave-confirmacion">
-            Confirmar contraseña
-          </label>
-          <input
-            id="perfil-clave-confirmacion"
-            className="perfil-input"
-            type="password"
-            autoComplete="new-password"
-            value={form.confirmacion}
-            onChange={alCambiar("confirmacion")}
-          />
-        </div>
-      </div>
-
-      <p className="perfil-error" role="alert">
-        {errorForm}
-      </p>
+      <RequisitosPassword
+        password={form.nueva}
+        resaltarPendientes={Boolean(errores.nueva)}
+      />
 
       <div className="perfil-acciones">
         <button type="submit" className="btn btn-primary" disabled={cambiando}>
@@ -112,4 +151,5 @@ export default function FormCambiarPassword({ usuario }) {
 
 FormCambiarPassword.propTypes = {
   usuario: PropTypes.string,
+  correo: PropTypes.string,
 };

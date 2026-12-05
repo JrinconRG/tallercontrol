@@ -1,7 +1,7 @@
 import { useAuthStore } from "../../../../stores/authStore";
-import Card from "../../../../components/card/Card";
 import { ETIQUETA_ROL } from "../../../../shared/constants/roles";
 import TarjetaIdentidad from "../components/TarjetaIdentidad";
+import SeccionPerfil from "../components/SeccionPerfil";
 import FormCambiarPassword from "../components/FormCambiarPassword";
 import SesionesCard from "../components/SesionesCard";
 import "../components/Perfil.css";
@@ -11,40 +11,32 @@ export default function PerfilPage() {
   const usuario = useAuthStore((s) => s.user?.usuario);
   const role = useAuthStore((s) => s.role);
   const empresaNombre = useAuthStore((s) => s.empresaNombre);
+  const correo = useAuthStore((s) => s.user?.email);
 
   return (
     <div className="page-content-perfil">
-      <div className="header-page">
-        <h1 className="page-tittle">Perfil</h1>
-        <p className="page-mini-info">Administra tu cuenta</p>
-      </div>
+      <div className="perfil-hoja">
+        <TarjetaIdentidad
+          nombre={nombre}
+          usuario={usuario}
+          rol={ETIQUETA_ROL[role]}
+          empresa={empresaNombre}
+          correo={correo}
+        />
 
-      <div className="perfil-contenido">
-        <Card
-          title="Mi cuenta"
-          description="Datos con los que ingresas a la aplicación"
-        >
-          <TarjetaIdentidad
-            nombre={nombre}
-            usuario={usuario}
-            rol={ETIQUETA_ROL[role]}
-            empresa={empresaNombre}
-          />
-        </Card>
-
-        <Card
-          title="Contraseña"
-          description="Mínimo 8 caracteres, con letras y números"
+        <SeccionPerfil
+          titulo="Contraseña"
+          descripcion="Elige una contraseña que no uses en otros sitios"
         >
           <FormCambiarPassword usuario={usuario} />
-        </Card>
+        </SeccionPerfil>
 
-        <Card
-          title="Sesiones"
-          description="Controla dónde está abierta tu cuenta"
+        <SeccionPerfil
+          titulo="Sesiones"
+          descripcion="Controla dónde está abierta tu cuenta"
         >
           <SesionesCard />
-        </Card>
+        </SeccionPerfil>
       </div>
     </div>
   );

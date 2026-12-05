@@ -40,6 +40,7 @@ export const authRepository = {
           empresa_nombre: perfil.empresa_nombre,
         },
         authUserId: authData.user.id,
+        email: authData.user.email,
       };
     } catch (error) {
       throw mapSupabaseError(error, authErrorMap);
