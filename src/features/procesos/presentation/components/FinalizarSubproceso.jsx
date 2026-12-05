@@ -48,9 +48,11 @@ export default function FinalizarSubproceso({
     try {
       //SUBIR IMAGEN
 
-      const evidenciaPath = `cofre_${sub.rc_nombre}/proceso_${sub.id_nombre_proceso}/subproceso_${sub.nombre_fase}_ID_${sub.id}.jpg`;
+      const evidenciaPath = await subirEvidencia(
+        file,
+        `proceso_${sub.id_nombre_proceso}/subproceso_ID_${sub.id}.jpg`,
+      );
 
-      await subirEvidencia(file, evidenciaPath);
       const dataParaBackend = {
         p_foto_path: evidenciaPath,
         p_sub_id_subproceso: sub.id,

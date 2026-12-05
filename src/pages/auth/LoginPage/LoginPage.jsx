@@ -42,7 +42,7 @@ export default function LoginPage() {
         <form className="login-form" onSubmit={handleSubmit} noValidate>
           <h2>Iniciar Sesión</h2>
 
-          <p className="login-texto-imputs">Ingrese su usuario o correo:</p>
+          <p className="login-texto-imputs">Ingrese su correo:</p>
           <input
             className="input-login"
             type="text"

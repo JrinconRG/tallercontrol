@@ -14,7 +14,10 @@ export async function asignarPedido({ clienteId, procesoIds, creadoPor }) {
 }
 
 export async function obtenerPedidos() {
-  const { data, error } = await supabase.from("vw_pedidos_detalle").select("*");
+  const { data, error } = await supabase
+    .from("vw_pedidos_detalle")
+    .select("*")
+    .order("fecha", { ascending: false });
 
   if (error) {
     throw error;

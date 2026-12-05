@@ -4,24 +4,24 @@ import { mapSupabaseError } from "../shared/errors/mapSupabaseError";
 
 export async function subirEvidencia(file, path) {
   try {
-    const {
-      data: { user },
-      error: userError,
-    } = await supabase.auth.getUser();
+    const { data: empresaId, error: empresaError } =
+      await supabase.rpc("get_empresa_id");
 
-    if (userError || !user) {
-      throw new ValidationError("Usuario no autenticado", { cause: userError });
+    if (empresaError || !empresaId) {
+      throw new ValidationError("Usuario no autenticado", {
+        cause: empresaError,
+      });
     }
 
     const { data, error } = await supabase.storage
       .from("evidencias-subprocesos")
-      .upload(path, file, {
+      .upload(`${empresaId}/${path}`, file, {
         cacheControl: "3600",
         upsert: true,
       });
 
     if (error) throw error;
-    return data;
+    return data.path;
   } catch (error) {
     throw mapSupabaseError(error);
   }
