@@ -1,9 +1,14 @@
-import { useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { useLocation, useNavigate, NavLink } from "react-router-dom";
 import "../../styles/sidebar.css";
+import logo from "../../../public/logitosigec.png";
 import { Icon } from "../ui/Icon";
 import { menuSidebardByRole } from "./menuconfig";
 import { useAuthStore } from "../../stores/authStore.js";
+import { useSidebarStore } from "../../stores/sidebarStore";
+import { useSidebarMode } from "../../hooks/useSidebarMode";
+import SidebarGroup from "./SidebarGroup";
+
 import { useToast } from "../../hooks/useToast";
 import { getAppErrorMessage } from "../../shared/errors/getAppErrorMessage";
 
@@ -11,19 +16,27 @@ export default function Sidebar() {
   const { role, logout } = useAuthStore();
   const { showError } = useToast();
   const navigate = useNavigate();
+  const { isDrawer, canCollapse, collapsed } = useSidebarMode(role);
+  const { drawerOpen, closeDrawer, setCollapsed } = useSidebarStore();
 
   const location = useLocation();
   const menu = menuSidebardByRole[role] || [];
 
-  const grupoActivoInicial = menu.find((item) =>
-    item.children?.some((child) => location.pathname.startsWith(child.path)),
-  )?.label;
+  const hasActiveChild = (item) =>
+    item.children?.some((child) => location.pathname.startsWith(child.path));
 
-  const [openGroup, setOpenGroup] = useState(grupoActivoInicial || null);
+  const [openGroup, setOpenGroup] = useState(
+    menu.find(hasActiveChild)?.label || null,
+  );
+
+  useEffect(() => {
+    closeDrawer();
+  }, [location.pathname, closeDrawer]);
 
   const toggleGroup = (label) => {
     setOpenGroup((prev) => (prev === label ? null : label));
   };
+
   const actions = {
     crear: () => navigate("/trabajador/inicio?crear=1"),
     logout: async () => {
@@ -35,88 +48,116 @@ export default function Sidebar() {
     },
   };
 
+  const renderItem = (item) => {
+    // Acción (Crear, Salir): botón, no ruta
+    if (item.type === "action") {
+      return (
+        <button
+          type="button"
+          title={collapsed ? item.label : undefined}
+          aria-label={item.label}
+          className={`sidebar-item sidebar-action ${
+            item.variant === "primary" ? "sidebar-action--primary" : ""
+          } ${item.pushBottom ? "sidebar-action--end" : ""}`}
+          onClick={actions[item.action]}
+        >
+          <div className="sidebar-conjunto">
+            <Icon name={item.icon} size={25} />
+            <div className="sidebar-item-label">{item.label}</div>
+          </div>
+        </button>
+      );
+    }
+
+    // Item simple, sin hijos -> link directo
+    if (!item.children) {
+      return (
+        <NavLink
+          to={item.path}
+          end={item.end ?? true}
+          title={collapsed ? item.label : undefined}
+          aria-label={item.label}
+          onClick={closeDrawer}
+          className={({ isActive }) =>
+            `sidebar-item ${isActive ? "active" : ""}`
+          }
+        >
+          <div className="sidebar-conjunto">
+            <Icon name={item.icon} size={25} />
+            <div className="sidebar-item-label">{item.label}</div>
+          </div>
+        </NavLink>
+      );
+    }
+
+    // Item con hijos -> acordeón (expandido) o popover (retraído)
+    return (
+      <SidebarGroup
+        item={item}
+        collapsed={collapsed}
+        expanded={openGroup === item.label}
+        hasActiveChild={hasActiveChild(item)}
+        onToggle={() => toggleGroup(item.label)}
+        onNavigate={closeDrawer}
+      />
+    );
+  };
+
   return (
-    <aside className="sidebar">
-      <div className="sidebar-logo">SIGEC</div>
+    <>
+      {isDrawer && drawerOpen && (
+        <button
+          type="button"
+          className="sidebar-backdrop"
+          onClick={closeDrawer}
+          aria-label="Cerrar menú"
+        />
+      )}
 
-      <nav className="sidebar-menu">
-        {menu.map((item) => {
-          // Acción (Crear, Salir): botón, no ruta
-          if (item.type === "action") {
-            return (
-              <button
-                key={item.action}
-                type="button"
-                className={`sidebar-item sidebar-action ${
-                  item.variant === "primary" ? "sidebar-action--primary" : ""
-                } ${item.pushBottom ? "sidebar-action--end" : ""}`}
-                onClick={actions[item.action]}
-              >
-                <div className="sidebar-conjunto">
-                  <Icon name={item.icon} size={25} />
-                  <div className="sidebar-item-label">{item.label}</div>
-                </div>
-              </button>
-            );
-          }
-
-          // Item simple, sin hijos -> link directo
-          if (!item.children) {
-            return (
-              <NavLink
-                key={item.path}
-                to={item.path}
-                end={item.end ?? true}
-                className={({ isActive }) =>
-                  `sidebar-item ${isActive ? "active" : ""}`
-                }
-              >
-                <div className="sidebar-conjunto">
-                  <Icon name={item.icon} size={25} />
-                  <div className="sidebar-item-label">{item.label}</div>
-                </div>
-              </NavLink>
-            );
-          }
-
-          const isOpen = openGroup === item.label;
-          return (
-            <div key={item.label} className="sidebar-group">
-              <button
-                type="button"
-                className="sidebar-item sidebar-group-btn"
-                onClick={() => toggleGroup(item.label)}
-              >
-                <div className="sidebar-conjunto">
-                  <Icon name={item.icon} size={25} />
-                  <div className="sidebar-item-label">{item.label}</div>
-                </div>
-                <Icon
-                  name="ChevronDown"
-                  size={16}
-                  className={`sidebar-chevron ${isOpen ? "open" : ""}`}
-                />
-              </button>
-
-              <div className={`sidebar-group-body ${isOpen ? "open" : ""}`}>
-                {item.children.map((child) => (
-                  <NavLink
-                    key={child.path}
-                    to={child.path}
-                    end={child.end ?? true}
-                    className={({ isActive }) =>
-                      `sidebar-subitem ${isActive ? "active" : ""}`
-                    }
-                  >
-                    <Icon name={child.icon} size={24} />
-                    <span>{child.label}</span>
-                  </NavLink>
-                ))}
-              </div>
+      <aside className={`sidebar ${isDrawer && drawerOpen ? "open" : ""}`}>
+        <div className="sidebar-top">
+          <div className="sidebar-logo">
+            <img src={logo} alt="" className="sidebar-logo-img" />
+            <div className="sidebar-logo-text">
+              <span>SIGEC</span>
+              <small>Gestión de taller</small>
             </div>
-          );
-        })}
-      </nav>
-    </aside>
+          </div>
+
+          {(canCollapse || isDrawer) && (
+            <button
+              type="button"
+              className="sidebar-toggle"
+              onClick={isDrawer ? closeDrawer : () => setCollapsed(!collapsed)}
+              aria-label={
+                isDrawer
+                  ? "Cerrar menú"
+                  : collapsed
+                    ? "Expandir menú"
+                    : "Retraer menú"
+              }
+            >
+              <Icon
+                name={
+                  isDrawer ? "X" : collapsed ? "ChevronRight" : "ChevronLeft"
+                }
+                size={18}
+              />
+            </button>
+          )}
+        </div>
+
+        <nav className="sidebar-menu">
+          {menu.map((item) => (
+            <Fragment key={item.action || item.path || item.label}>
+              {item.section && (
+                <p className="sidebar-section">{item.section}</p>
+              )}
+              {renderItem(item)}
+            </Fragment>
+          ))}
+        </nav>
+      </aside>
+    </>
   );
 }

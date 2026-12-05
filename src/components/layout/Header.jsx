@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import "../../styles/header.css";
 import { useAuthStore } from "../../stores/authStore";
 import UserMenu from "../userMenu/UserMenu";
+import MenuButton from "./MenuButton.jsx";
 
 const TITULO = "Bienvenidos";
 
@@ -33,6 +34,7 @@ export default function Header() {
 
   return (
     <header className="header">
+      <MenuButton />
       <div className="header-brand">
         <span className="header-logo">SIGEC</span>
         <div className="header-title">{TITULO}</div>

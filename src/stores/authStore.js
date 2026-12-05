@@ -37,7 +37,7 @@ export const useAuthStore = create(
         set({ isLoading: true });
 
         try {
-          const { user, authUserId } = await authRepository.login(
+          const { user, authUserId, email } = await authRepository.login(
             identifier,
             password,
           );
@@ -47,6 +47,7 @@ export const useAuthStore = create(
               id: user.u_id,
               nombre: user.u_nombre,
               usuario: user.u_usuario,
+              email,
               authUserId,
             },
             role: user.u_rol,

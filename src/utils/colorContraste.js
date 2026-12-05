@@ -16,3 +16,8 @@ export const colorTextoSobre = (hex) => {
 
   return luminancia > 0.179 ? "#14171F" : "#FFFFFF";
 };
+
+export const normalizarHex = (hex) => {
+  if (!hex) return undefined;
+  return hex.startsWith("#") ? hex : `#${hex}`;
+};

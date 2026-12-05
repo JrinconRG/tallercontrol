@@ -116,18 +116,16 @@ html[data-text-scale="200"] .app-layout {
   grid-template-columns: minmax(14rem, 20rem) minmax(0, 1fr);
 }
 
-@media (max-width: 56rem) {
-  .app-layout {
-    grid-template-columns: 1fr;
-    grid-template-rows: auto 1fr;
-    height: auto;
-    min-height: 100vh;
-  }
-
-  .sidebar { grid-row: auto; }
-  .header { grid-column: auto; }
-  .main-content { overflow-y: visible; }
+html .app-layout[data-collapsed="true"] {
+  grid-template-columns: 5rem minmax(0, 1fr);
 }
+
+html .app-layout[data-drawer="true"] {
+  grid-template-columns: minmax(0, 1fr);
+  height: 100dvh;
+}
+
+html .app-layout[data-drawer="true"] .header { grid-column: 1; }
 
 
 

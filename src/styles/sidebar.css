@@ -165,3 +165,185 @@
   .app-layout[data-role="trabajador"] .sidebar-menu { flex: 1; }
   .sidebar-action--end { margin-top: auto; }
 }
+
+
+/* ===== PEGAR AL FINAL de sidebar.css (no reemplaza nada) ===== */
+
+/* ---------- Logo y botón de retraer ---------- */
+.sidebar-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.sidebar-logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  text-align: left;
+}
+
+.sidebar-logo-img {
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.sidebar-logo-text {
+  display: flex;
+  flex-direction: column;
+}
+
+.sidebar-logo-text small {
+  font-family: inherit;
+  font-size: var(--font-caption);
+  font-weight: 400;
+  color: var(--neutral-600);
+}
+
+.sidebar-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  padding: 0;
+  background: none;
+  border: 1px solid var(--bg-border);
+  border-radius: 5px;
+  color: var(--neutral-800);
+  cursor: pointer;
+}
+
+.sidebar-toggle:hover {
+  background-color: var(--neutral-400);
+}
+
+.sidebar-section {
+  margin: 8px 0 0;
+  padding: 0 16px;
+  font-size: var(--font-caption);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--neutral-600);
+}
+
+/* ---------- Gerente: el menú hace scroll si no cabe ---------- */
+.app-layout:not([data-role="trabajador"]) .sidebar {
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+/* ---------- Retraído (los dos roles) ---------- */
+.app-layout[data-collapsed="true"] .sidebar { padding: 24px 8px; }
+.app-layout[data-collapsed="true"] .sidebar-top { flex-direction: column; }
+.app-layout[data-collapsed="true"] .sidebar-logo-text,
+.app-layout[data-collapsed="true"] .sidebar-item-label,
+.app-layout[data-collapsed="true"] .sidebar-group-body,
+.app-layout[data-collapsed="true"] .sidebar-section { display: none; }
+
+.app-layout[data-collapsed="true"] .sidebar-item {
+  display: flex;
+  justify-content: center;
+  padding: 12px 0;
+}
+
+/* ---------- Trabajador en tablet: se ve como antes ---------- */
+@media (max-width: 70rem) {
+  .app-layout[data-role="trabajador"] .sidebar-top { justify-content: center; }
+  .app-layout[data-role="trabajador"] .sidebar-logo-img,
+  .app-layout[data-role="trabajador"] .sidebar-logo-text small,
+  .app-layout[data-role="trabajador"] .sidebar-section { display: none; }
+}
+
+@media (max-width: 48rem) {
+  .app-layout[data-role="trabajador"] .sidebar-top { display: none; }
+}
+
+/* ---------- Gerente en celular: menú deslizable ---------- */
+.app-layout[data-drawer="true"] .sidebar {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: min(18rem, 85vw);
+  z-index: 1001;
+  visibility: hidden;
+  transform: translateX(-100%);
+  transition: transform 0.25s ease, visibility 0.25s;
+}
+
+.app-layout[data-drawer="true"] .sidebar.open {
+  visibility: visible;
+  transform: translateX(0);
+}
+
+.sidebar-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  padding: 0;
+  border: none;
+  background: rgb(0 0 0 / 0.45);
+}
+
+.menu-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  padding: 0;
+  background: none;
+  border: none;
+  border-radius: 5px;
+  color: var(--neutral-800);
+  cursor: pointer;
+}
+
+/* ---------- Línea vertical de los submenús ---------- */
+.sidebar-group-body {
+  margin-left: 28px;
+  padding-left: 8px;
+  border-left: 1px solid var(--bg-border);
+}
+
+.sidebar-group-body .sidebar-subitem {
+  padding-left: 12px;
+}
+
+/* ---------- Popover cuando está retraído ---------- */
+.sidebar-popover {
+  position: fixed;
+  z-index: 1002;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 14rem;
+  max-height: calc(100vh - 16px);
+  overflow-y: auto;
+  padding: 8px;
+  background-color: var(--bg-sidebar);
+  border: 1px solid var(--bg-border);
+  border-radius: 8px;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.14);
+}
+
+.sidebar-popover .sidebar-section {
+  margin: 4px 0;
+  padding: 0 12px;
+}
+
+.sidebar-popover .sidebar-subitem {
+  padding: 10px 12px;
+}
+
+/* El saludo no cabe junto a los botones */
+.app-layout[data-drawer="true"] .header-title { display: none; }
