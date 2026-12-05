@@ -1,166 +1,139 @@
-import { useState, useMemo, useEffect } from "react";
-import ColorBadge from "../../../../components/colorBadge/ColorBadge";
+import { useMemo, useState } from "react";
+import PropTypes from "prop-types";
+import Drawer from "../../../../components/drawer/Drawer";
+import Table from "../../../../components/Table/Table";
+import SearchBar from "../../../../components/ui/seachBar";
 import { formatFechaCorta } from "../../../../utils/formatearFechas";
+import { agruparCofres } from "../../application/hooks/agruparCofres";
+import { filtrarCofres } from "../../application/hooks/filtrarCofres";
+import DatosClientePedido from "./DatosClientePedido";
+import AccionesPedido from "./AccionesPedido";
+import { COLUMNAS_PEDIDO } from "./ColumnasPedido";
 import "./DetallePedidoDrawer.css";
 
-const normalizarHex = (hex) => {
-  if (!hex) return undefined;
-  return hex.startsWith("#") ? hex : `#${hex}`;
-};
+// Con más filas que esto, aparece el buscador
+const UMBRAL_BUSQUEDA = 12;
 
-const refDe = (c) => c.referenciaNombre || "Sin referencia";
-
-// Agrupa por referencia y ordena de más a menos cofres
-function agrupar(lista) {
-  const mapa = new Map();
-  lista.forEach((c) => {
-    const ref = refDe(c);
-    if (!mapa.has(ref)) mapa.set(ref, []);
-    mapa.get(ref).push(c);
-  });
-  return [...mapa.entries()].sort((a, b) => b[1].length - a[1].length);
-}
+const textoCofres = (n) => `${n} ${n === 1 ? "cofre" : "cofres"}`;
 
 export default function DetallePedidoDrawer({ pedido, onClose }) {
-  const cofres = pedido.cofres ?? [];
-  const [search, setSearch] = useState("");
+  const [busqueda, setBusqueda] = useState("");
 
-  // Pedido chico: todo abierto. Pedido grande: solo el grupo más numeroso.
-  const [abiertos, setAbiertos] = useState(() => {
-    const refs = agrupar(cofres).map(([ref]) => ref);
-    return new Set(cofres.length <= 8 ? refs : refs.slice(0, 1));
-  });
+  const cofres = useMemo(() => pedido.cofres ?? [], [pedido.cofres]);
+  const gruposTodos = useMemo(() => agruparCofres(cofres), [cofres]);
+  const cofresVisibles = useMemo(
+    () => filtrarCofres(cofres, busqueda),
+    [cofres, busqueda],
+  );
+  const gruposVisibles = useMemo(
+    () => agruparCofres(cofresVisibles),
+    [cofresVisibles],
+  );
 
-  useEffect(() => {
-    const onKey = (e) => e.key === "Escape" && onClose();
-    globalThis.addEventListener("keydown", onKey);
-    return () => globalThis.removeEventListener("keydown", onKey);
-  }, [onClose]);
+  const mostrarBusqueda = gruposTodos.length > UMBRAL_BUSQUEDA;
+  const filtrando = busqueda.trim() !== "";
 
-  const grupos = useMemo(() => {
-    const term = search.trim().toLowerCase();
-    const filtrados = term
-      ? cofres.filter((c) =>
-          [c.codigoCofre, c.referenciaNombre, c.colorNombre].some((v) =>
-            (v || "").toLowerCase().includes(term),
-          ),
-        )
-      : cofres;
-    return agrupar(filtrados);
-  }, [cofres, search]);
+  const subtitulo = [
+    formatFechaCorta(pedido.fecha),
+    pedido.creadoPorNombre && `Preparado por ${pedido.creadoPorNombre}`,
+  ]
+    .filter(Boolean)
+    .join(" · ");
 
-  const totalReferencias = new Set(cofres.map(refDe)).size;
-  const totalColores = new Set(cofres.map((c) => c.colorNombre).filter(Boolean))
-    .size;
+  const renderDetalle = () => {
+    if (cofres.length === 0) {
+      return <p className="pedido-vacio">Este pedido no tiene cofres.</p>;
+    }
 
-  const toggle = (ref) =>
-    setAbiertos((prev) => {
-      const next = new Set(prev);
-      next.has(ref) ? next.delete(ref) : next.add(ref);
-      return next;
-    });
-
-  return (
-    <div className="drawer-overlay">
-      <button
-        className="drawer-backdrop"
-        type="button"
-        aria-label="Cerrar detalle"
-        onClick={onClose}
-      />
-      <dialog className="drawer" open aria-modal="true">
-        <div className="drawer-header">
-          <div>
-            <h3>Pedido N° {pedido.id}</h3>
-            <span className="drawer-subtitle">
-              {pedido.clienteNombre} · {formatFechaCorta(pedido.fecha)} ·{" "}
-              {pedido.creadoPorNombre}
-            </span>
-          </div>
+    if (gruposVisibles.length === 0) {
+      return (
+        <div className="pedido-vacio">
+          <p>Ningún cofre coincide con “{busqueda.trim()}”.</p>
           <button
-            className="btn btn-terciary"
-            onClick={onClose}
-            aria-label="Cerrar detalle"
+            type="button"
+            className="btn btn-ghost"
+            onClick={() => setBusqueda("")}
           >
-            ✖
+            Limpiar búsqueda
           </button>
         </div>
+      );
+    }
 
-        <div className="drawer-body">
-          <div className="drawer-summary-grid">
-            <div className="summary-card">
-              <span className="summary-label">Cofres</span>
-              <strong>{cofres.length}</strong>
-            </div>
-            <div className="summary-card">
-              <span className="summary-label">Referencias</span>
-              <strong>{totalReferencias}</strong>
-            </div>
-            <div className="summary-card">
-              <span className="summary-label">Colores</span>
-              <strong>{totalColores}</strong>
-            </div>
+    return (
+      <Table
+        tableClassName="pedido-table"
+        columns={COLUMNAS_PEDIDO}
+        data={gruposVisibles}
+        rowKey="id"
+        rowClassName={(grupo) =>
+          grupo.primeroDeReferencia ? "pedido-fila--grupo" : ""
+        }
+      />
+    );
+  };
+
+  return (
+    <Drawer
+      titulo={`Pedido N° ${pedido.id}`}
+      subtitulo={subtitulo}
+      onClose={onClose}
+    >
+      <div className="pedido-contenido">
+        <DatosClientePedido
+          nombre={pedido.clienteNombre}
+          celular={pedido.clienteCelular}
+          direccion={pedido.clienteDireccion}
+        />
+
+        {/* Siempre el pedido completo, aunque haya una búsqueda activa */}
+        <AccionesPedido pedido={pedido} grupos={gruposTodos} />
+
+        <section>
+          <div className="pedido-seccion">
+            <h4 className="pedido-seccion__titulo">Detalle del pedido</h4>
+            <span className="pedido-seccion__resumen">
+              {filtrando
+                ? `${cofresVisibles.length} de ${textoCofres(cofres.length)}`
+                : textoCofres(cofres.length)}
+            </span>
           </div>
 
-          <input
-            type="search"
-            className="pedido-buscar"
-            placeholder="Buscar por código, referencia o color"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            aria-label="Buscar cofres en el pedido"
-          />
-
-          {grupos.length === 0 && (
-            <p className="pedido-sin-resultados">
-              No hay cofres que coincidan.
-            </p>
+          {mostrarBusqueda && (
+            <div className="pedido-busqueda">
+              <SearchBar
+                value={busqueda}
+                onChange={setBusqueda}
+                placeholder="Buscar por código, referencia o color"
+              />
+            </div>
           )}
 
-          {grupos.map(([ref, items]) => {
-            // Mientras se busca, todo queda abierto para ver las coincidencias
-            const abierto = search.trim() ? true : abiertos.has(ref);
-            return (
-              <div key={ref} className="pedido-grupo">
-                <button
-                  type="button"
-                  className="pedido-grupo-btn"
-                  aria-expanded={abierto}
-                  onClick={() => toggle(ref)}
-                >
-                  <span>
-                    {ref}{" "}
-                    <span className="pedido-grupo-cant">
-                      · {items.length} cofres
-                    </span>
-                  </span>
-                  <span aria-hidden="true">{abierto ? "▾" : "▸"}</span>
-                </button>
+          {renderDetalle()}
 
-                {abierto &&
-                  items.map((item, idx) => (
-                    <div
-                      key={item.procesoId || idx}
-                      className="pedido-cofre-row"
-                    >
-                      <span className="pedido-cofre-codigo">
-                        {item.codigoCofre}
-                      </span>
-                      {item.colorNombre ? (
-                        <ColorBadge
-                          color={item.colorNombre}
-                          colorHex={normalizarHex(item.colorHex)}
-                        />
-                      ) : (
-                        <span className="text-muted">Sin color</span>
-                      )}
-                    </div>
-                  ))}
-              </div>
-            );
-          })}
-        </div>
-      </dialog>
-    </div>
+          {gruposVisibles.length > 0 && (
+            <p className="pedido-total">
+              <span>
+                {filtrando ? "Cofres encontrados" : "Total de cofres"}
+              </span>
+              <strong>{cofresVisibles.length}</strong>
+            </p>
+          )}
+        </section>
+      </div>
+    </Drawer>
   );
 }
+
+DetallePedidoDrawer.propTypes = {
+  pedido: PropTypes.shape({
+    id: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
+    clienteNombre: PropTypes.string,
+    clienteCelular: PropTypes.string,
+    clienteDireccion: PropTypes.string,
+    creadoPorNombre: PropTypes.string,
+    fecha: PropTypes.string,
+    cofres: PropTypes.array,
+  }).isRequired,
+  onClose: PropTypes.func.isRequired,
+};

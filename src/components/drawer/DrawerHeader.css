@@ -1,0 +1,37 @@
+.drawer .drawer-header__titulo {
+  margin: 0;
+  font-size: var(--font-title);
+  font-weight: 600;
+  line-height: var(--line-height-tight);
+  color: var(--text-primary);
+}
+
+.drawer-header__subtitulo {
+  margin: 0.25rem 0 0;
+  font-size: var(--font-small);
+  color: var(--text-secondary);
+}
+
+.drawer-header__cerrar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 1px solid var(--bg-border);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.drawer-header__cerrar:hover {
+  background-color: var(--neutral-200);
+}
+
+.drawer-header__cerrar:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--brand-200);
+}
