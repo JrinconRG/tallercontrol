@@ -1,38 +1,33 @@
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import "../../styles/header.css";
 import { useAuthStore } from "../../stores/authStore";
-import { useToast } from "../../hooks/useToast";
-import { getAppErrorMessage } from "../../shared/errors/getAppErrorMessage";
+import UserMenu from "../userMenu/UserMenu";
+
+const TITULO = "Bienvenidos";
+
+const ETIQUETA_ROL = {
+  gerente: "Gerente",
+  trabajador: "Trabajador",
+};
 
 export default function Header() {
-  const { role, logout } = useAuthStore();
-  const { showError } = useToast();
+  // Selectores: el header solo se vuelve a renderizar cuando cambia lo que usa
+  const role = useAuthStore((s) => s.role);
+  const nombre = useAuthStore((s) => s.user?.nombre);
+  const empresaNombre = useAuthStore((s) => s.empresaNombre);
+  const logout = useAuthStore((s) => s.logout);
+
   const navigate = useNavigate();
-
-  const titleByRole = {
-    trabajador: "Bienvenidos",
-    gerente: "Bienvenidos",
-  };
-
-  const actionByRole = {
-    gerente: (
-      <div className="header-contenedor-boton">
-        <button
-          className="btn btn-header"
-          onClick={() => navigate("/gerente/nomina/fecha")}
-        >
-          Generar nómina
-        </button>
-      </div>
-    ),
-    trabajador: null,
-  };
+  const [cerrandoSesion, setCerrandoSesion] = useState(false);
 
   const handleLogout = async () => {
+    setCerrandoSesion(true);
     try {
+      // El store siempre limpia la sesión, aunque falle la llamada al servidor
       await logout();
-    } catch (error) {
-      showError("No se pudo cerrar la sesión", getAppErrorMessage(error));
+    } finally {
+      setCerrandoSesion(false);
     }
   };
 
@@ -40,16 +35,32 @@ export default function Header() {
     <header className="header">
       <div className="header-brand">
         <span className="header-logo">SIGEC</span>
-
-        <div className="header-title">{titleByRole[role]}</div>
+        <div className="header-title">{TITULO}</div>
       </div>
 
       <div className="header-actions">
-        <button className="btn btn-primary btn-logout " onClick={handleLogout}>
-          Cerrar sesión
-        </button>
+        {role === "gerente" && (
+          <div className="header-contenedor-boton">
+            <button
+              type="button"
+              className="btn btn-header"
+              onClick={() => navigate("/gerente/nomina/fecha")}
+            >
+              Generar nómina
+            </button>
+          </div>
+        )}
 
-        {actionByRole[role]}
+        <UserMenu
+          nombre={nombre}
+          rol={ETIQUETA_ROL[role]}
+          empresa={empresaNombre}
+          onPerfil={
+            role === "gerente" ? () => navigate("/gerente/perfil") : undefined
+          }
+          onLogout={handleLogout}
+          cerrandoSesion={cerrandoSesion}
+        />
       </div>
     </header>
   );

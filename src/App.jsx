@@ -25,6 +25,7 @@ import ReferenciasCofre from "./features/cofres/presentation/pages/ReferenciasCo
 import Clientes from "./features/clientes/presentation/pages/Clientes";
 import HistorialNomina from "./features/nomina/presentation/pages/HistorialNomina";
 import ReparacionesPage from "./features/reparaciones/presentation/pages/ReparacionesPage";
+import PerfilPage from "./features/perfil/presentation/pages/PerfilPage";
 
 import { useEffect } from "react";
 import { supabase } from "./lib/supabase";
@@ -114,6 +115,7 @@ function App() {
             }
           />
         </Route>
+        <Route path="/gerente/perfil" element={<PerfilPage />} />
 
         {/* Rutas de nómina agrupadas */}
         <Route path="gerente/nomina">

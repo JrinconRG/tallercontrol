@@ -1,31 +1,21 @@
 import { supabase } from "../../../lib/supabase";
 import { ValidationError } from "../../../shared/errors/ValidationError";
 import { mapSupabaseError } from "../../../shared/errors/mapSupabaseError";
-import { authErrorMap } from "./errors/authErrorMap";
-
-const INVALID_CREDENTIALS = "Usuario o contraseña incorrectos";
+import { authErrorMap, cambioPasswordErrorMap } from "./errors/authErrorMap";
 
 export const authRepository = {
-  async login(usuario, password) {
+  async login(correo, password) {
     try {
-      const cleanIdentifier = usuario.trim();
+      const email = correo.trim().toLowerCase();
 
-      // 1. Resolver el correo (antes del login: solo devuelve el email)
-      const { data: email, error: emailError } = await supabase.rpc(
-        "obtener_email_por_usuario",
-        { p_usuario: cleanIdentifier },
-      );
-      if (emailError) throw emailError;
-
-      // Mismo mensaje que credenciales malas, para no revelar si el usuario existe
-      if (!email) throw new ValidationError(INVALID_CREDENTIALS);
-
-      // 2. Autenticar en Supabase Auth (HTTPS, hash bcrypt en servidor)
+      //Autentica en Supabase Auth
       const { data: authData, error: authError } =
         await supabase.auth.signInWithPassword({ email, password });
+
       if (authError) throw authError;
 
-      // 3. Ya autenticado: cargar el perfil del usuario actual
+      //carga el perfil del usuario en la app
+
       const { data: perfiles, error: perfilError } = await supabase.rpc(
         "obtener_perfil_actual",
       );
@@ -53,6 +43,39 @@ export const authRepository = {
       };
     } catch (error) {
       throw mapSupabaseError(error, authErrorMap);
+    }
+  },
+
+  async cerrarTodasLasSesiones() {
+    const { error } = await supabase.auth.signOut({ scope: "global" });
+    if (error) {
+      throw mapSupabaseError(error, authErrorMap);
+    }
+  },
+  async cambiarPassword({ actual, nueva }) {
+    try {
+      const {
+        data: { user },
+        error: sesionError,
+      } = await supabase.auth.getUser();
+      if (sesionError) throw sesionError;
+      if (!user?.email) {
+        throw new ValidationError(
+          "Tu sesión no es válida. Inicia sesión de nuevo",
+        );
+      }
+
+      // Reautentica
+      const { error: authError } = await supabase.auth.signInWithPassword({
+        email: user.email,
+        password: actual,
+      });
+      if (authError) throw authError;
+
+      const { error } = await supabase.auth.updateUser({ password: nueva });
+      if (error) throw error;
+    } catch (error) {
+      throw mapSupabaseError(error, cambioPasswordErrorMap);
     }
   },
 
