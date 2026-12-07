@@ -2,7 +2,7 @@ import { useState } from "react";
 import Modal from "../../../../components/modal/Modal";
 import { useObtenerReferenciasCofres } from "../../../cofres/application/hook/useObtenerReferenciasCofres";
 import { useCrearProceso } from "../../application/hooks/useCrearProceso";
-import { useGetColores } from "../../application/hooks/useGetColores";
+import { useGetColores } from "../../../colores/application/hooks/useGetColores";
 import PropTypes from "prop-types";
 import { useToast } from "../../../../hooks/useToast";
 import { getAppErrorMessage } from "../../../../shared/errors/getAppErrorMessage";

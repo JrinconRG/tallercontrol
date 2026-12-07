@@ -1,7 +1,6 @@
 import { SubProceso } from "../entities/SubProceso";
 
 export const historialSubprocesosNoPagadoMapper = (row) => {
-  console.log("Nombre:" + row.trabajador_nombre);
   const parsearFotos = (dato) => {
     if (!dato) return [];
     if (typeof dato === "object") return dato;

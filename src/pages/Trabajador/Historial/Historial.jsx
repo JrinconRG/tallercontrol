@@ -9,6 +9,21 @@ import { usePagination } from "../../../hooks/usePagination";
 import "./Historial.css";
 import { Icon } from "../../../components/ui/Icon";
 import { getAppErrorMessage } from "../../../shared/errors/getAppErrorMessage";
+import { renderDosLineas } from "../../../utils/renderDosLineas";
+import {
+  formatFechaCorta,
+  formatPeriodo,
+  aTimestamp,
+} from "../../../utils/formatearFechas";
+import ColorBadge from "../../../components/colorBadge/ColorBadge";
+
+import { pesos } from "../../../utils/formatearPesos";
+import EstadoPagoBadge from "../../../components/estadoPagoBadge/EstadoPagoBadge";
+
+const esReparacion = (row) =>
+  String(row.tipoRegistro ?? "")
+    .toLowerCase()
+    .includes("extra");
 
 export default function Historial() {
   const [search, setSearch] = useState("");
@@ -54,7 +69,10 @@ export default function Historial() {
       resultado = resultado.filter(
         (h) =>
           h.codigoCofre?.toLowerCase().includes(term) ||
-          h.trabajadorNombreCompleto?.toLowerCase().includes(term),
+          h.referenciaNombre?.toLowerCase().includes(term) ||
+          h.referenciaCodigo?.toLowerCase().includes(term) ||
+          h.trabajadorNombre?.toLowerCase().includes(term) ||
+          h.trabajadorDocumento?.toString().includes(term),
       );
     }
 
@@ -69,9 +87,8 @@ export default function Historial() {
     }
 
     resultado.sort((a, b) => {
-      const dateA = new Date(a.fechaFin);
-      const dateB = new Date(b.fechaFin);
-      return filtroOrden === "reciente" ? dateB - dateA : dateA - dateB;
+      const diff = aTimestamp(b.fechaFin) - aTimestamp(a.fechaFin);
+      return filtroOrden === "reciente" ? diff : -diff;
     });
 
     return resultado;
@@ -96,28 +113,79 @@ export default function Historial() {
     usePagination(datosFiltrados, 10);
 
   const columns = [
-    { key: "codigoCofre", label: "Código" },
-    { key: "referenciaNombre", label: "Referencia" },
-    { key: "duracion", label: "Duración" },
     {
-      key: "fechaInicio",
-      label: "Inicio",
-      render: (row) => new Date(row.fechaInicio).toLocaleDateString("es-CO"),
-    },
-    {
-      key: "fechaFin",
-      label: "Fin",
-      render: (row) =>
-        row.fechaFin ? new Date(row.fechaFin).toLocaleDateString("es-CO") : "—",
-    },
-    { key: "trabajadorNombreCompleto", label: "Trabajador" },
-    { key: "cargoNombre", label: "Fase realizada" },
+      key: "cofre",
+      label: "Cofre",
+      render: (row) => (
+        <div className="drawer-cofre__celda">
+          <span className="drawer-cofre__celda-principal">
+            {row.codigoCofre || "—"}
+          </span>
+          <span className="historial-cofre-ref">
+            <div className="drawer-referencia-color">
+              <span className="drawer-cofre__celda-secundaria">
+                {row.referenciaNombre || "Sin referencia"}
+              </span>
 
+              <ColorBadge color={row.color} colorHex={row.colorHex} />
+            </div>
+          </span>
+        </div>
+      ),
+    },
+    {
+      key: "produccion",
+      label: "Producción",
+      render: (row) =>
+        esReparacion(row)
+          ? renderDosLineas(formatFechaCorta(row.fechaFin), "", "")
+          : renderDosLineas(
+              row.duracion,
+              formatPeriodo(row.fechaInicio, row.fechaFin),
+              "Sin fechas",
+            ),
+    },
+    {
+      key: "cargoNombre",
+      label: "Fase realizada",
+      render: (row) =>
+        esReparacion(row)
+          ? renderDosLineas("Reparación", row.cargoNombre, "")
+          : row.cargoNombre,
+    },
+
+    {
+      key: "trabajador",
+      label: "Trabajador",
+      render: (row) =>
+        renderDosLineas(
+          row.trabajadorNombre,
+          row.trabajadorDocumento,
+          "Sin documento",
+        ),
+    },
+
+    {
+      key: "pago",
+      label: "Pago",
+      render: (row) => (
+        <div className="drawer-cofre__celda">
+          <span className="drawer-cofre__celda-principal">
+            {row.valor == null ? "—" : pesos(row.valor)}
+          </span>
+          <div className="drawer-cofre__celda-secundaria">
+            <EstadoPagoBadge pagado={row.pagado} />
+          </div>
+        </div>
+      ),
+    },
     {
       key: "fotosEvidencia",
       label: "Evidencia",
       className: "col-status",
       render: (row) => {
+        if (esReparacion(row)) return null;
+
         const tieneFotos = row.fotosEvidencia && row.fotosEvidencia.length > 0;
         return tieneFotos ? (
           <button

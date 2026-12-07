@@ -9,6 +9,7 @@ import { historialSubprocesosNoPagadoMapper } from "../domain/mappers/historialS
 import { infoSubprocesoActualMapper } from "../domain/mappers/infoSubprocesoActual";
 import { mapSupabaseError } from "../../../shared/errors/mapSupabaseError";
 import { subProcesosErrorMap } from "./errors/subProcesosErrorMap";
+import { historialPendientePagoMapper } from "../domain/mappers/historialPendientePagoMapper";
 
 export const subProcesosRepository = {
   async createSubproceso(cargoId, procesoId, trabajadorId) {
@@ -30,7 +31,7 @@ export const subProcesosRepository = {
   obtenerHistorialSubprocesosPendientes: async () => {
     try {
       const data = await getHistorialSubprocesosTrabajadorNoPagado();
-      return (data || []).map(historialSubprocesosNoPagadoMapper);
+      return (data || []).map(historialPendientePagoMapper);
     } catch (error) {
       throw mapSupabaseError(error, subProcesosErrorMap);
     }
