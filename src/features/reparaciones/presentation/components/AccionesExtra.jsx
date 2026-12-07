@@ -44,7 +44,7 @@ export default function AccionesExtra({
     <>
       <button
         type="button"
-        className="btn btn-ghost extra-hist__peligro"
+        className="btn btn-eliminar-fila"
         aria-label={`Eliminar registro de ${extra.codigoCofre}`}
         onClick={abrir}
       >

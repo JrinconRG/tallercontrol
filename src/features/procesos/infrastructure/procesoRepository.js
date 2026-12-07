@@ -6,10 +6,8 @@ import {
   obtenerFaseActualProcesos,
   obtenerDetallesProcesosGerente,
   obtenerProcesosSinAsignar,
-  obtenerColores,
 } from "../services/procesosService";
 
-import { mapColor } from "../domain/mappers/colorMapper";
 import { procesoSinAsignarMapper } from "../domain/mappers/procesoSinAsignarMapper";
 import { procesoMapper } from "../domain/mappers/procesoMapper";
 import { historialProcesosMapper } from "../domain/mappers/historialMapper";
@@ -31,14 +29,6 @@ export const ProcesoRepository = {
   async crear(referenciaId, colorId) {
     try {
       return await crearProceso(referenciaId, colorId);
-    } catch (error) {
-      throw mapSupabaseError(error, procesosErrorMap);
-    }
-  },
-  async getColores() {
-    try {
-      const data = await obtenerColores();
-      return (data || []).map(mapColor);
     } catch (error) {
       throw mapSupabaseError(error, procesosErrorMap);
     }

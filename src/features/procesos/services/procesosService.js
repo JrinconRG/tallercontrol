@@ -89,11 +89,3 @@ export async function obtenerProcesosSinAsignar() {
 
   return data;
 }
-
-export async function obtenerColores() {
-  const { data, error } = await supabase.from("vw_colores").select("*");
-  if (error) {
-    throw error;
-  }
-  return data;
-}
