@@ -89,6 +89,12 @@ export const menuSidebardByRole = {
           path: "/gerente/tarifas",
           end: true,
         },
+        {
+          label: "Producción",
+          icon: "Layers",
+          path: "/gerente/configuracion/produccion",
+          end: true,
+        },
       ],
     },
 

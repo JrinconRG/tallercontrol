@@ -22,8 +22,13 @@ export default function Sidebar() {
   const location = useLocation();
   const menu = menuSidebardByRole[role] || [];
 
+  const isPathActive = (path, end = true) =>
+    end
+      ? location.pathname === path
+      : location.pathname === path || location.pathname.startsWith(path + "/");
+
   const hasActiveChild = (item) =>
-    item.children?.some((child) => location.pathname.startsWith(child.path));
+    item.children?.some((child) => isPathActive(child.path, child.end));
 
   const [openGroup, setOpenGroup] = useState(
     menu.find(hasActiveChild)?.label || null,

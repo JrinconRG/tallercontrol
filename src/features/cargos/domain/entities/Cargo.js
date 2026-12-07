@@ -1,7 +1,9 @@
 export class Cargo {
-  constructor({ id, nombre }) {
+  constructor({ id, nombre, descripcion = null, orden = null }) {
     this.id = id;
     this.nombre = nombre;
+    this.descripcion = descripcion;
+    this.orden = orden;
   }
 
   esIgualA(otroCargo) {

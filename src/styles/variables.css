@@ -108,6 +108,7 @@
   --text-black: #171717;
   /* ===== BORDERS ===== */
   --border-default: var(--neutral-300);
+  --border-card: var(--neutral-400);
   --border-primarybuttom-header: var(--brand-500);
   --border-secondarybuttom-header: var(--brand-700);
   --border-imput-focus: var(--brand-500);
