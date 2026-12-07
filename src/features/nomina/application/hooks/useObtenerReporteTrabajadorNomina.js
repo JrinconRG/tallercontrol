@@ -16,12 +16,6 @@ export const useGetReporteTrabajadorNomina = (
       incluirPendientes,
     ],
     queryFn: () => {
-      console.log("RPC params:", {
-        trabajadorId,
-        fechaInicio,
-        fechaFin,
-        incluirPendientes,
-      });
       return NominaRepository.getReporteTrabajador(
         trabajadorId,
         fechaInicio,

@@ -6,13 +6,9 @@ export const COLUMNAS_PEDIDO = [
     label: "Referencia",
     wrap: true,
     minWidth: 130,
-    render: (grupo) =>
-      grupo.primeroDeReferencia ? (
-        <strong className="pedido-referencia">{grupo.referencia}</strong>
-      ) : (
-        // Oculta a la vista, pero un lector de pantalla sigue leyéndola
-        <span className="pedido-referencia-repetida">{grupo.referencia}</span>
-      ),
+    render: (grupo) => (
+      <strong className="pedido-referencia">{grupo.referencia}</strong>
+    ),
   },
   {
     key: "colorNombre",

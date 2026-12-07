@@ -11,7 +11,6 @@ import AccionesPedido from "./AccionesPedido";
 import { COLUMNAS_PEDIDO } from "./ColumnasPedido";
 import "./DetallePedidoDrawer.css";
 
-// Con más filas que esto, aparece el buscador
 const UMBRAL_BUSQUEDA = 12;
 
 const textoCofres = (n) => `${n} ${n === 1 ? "cofre" : "cofres"}`;
